@@ -14,7 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initInfoTabs();
   initModals();
   initNewsDetails();
+  initUserAccount();
   initSignInForm();
+  initAboutSection();
   initFooter();
 });
 
@@ -159,11 +161,25 @@ const searchableItems = [
   { label: 'Fakulteti Juridik', category: 'Fakultetet', comingSoon: true },
   { label: 'Fakulteti i Filologjisë', category: 'Fakultetet', comingSoon: true },
   { label: 'Fakulteti i Shkencave Natyrore', category: 'Fakultetet', comingSoon: true },
+  { label: 'Rreth nesh', category: 'Rreth nesh', targetId: 'about' },
+  { label: 'Misioni ynë', category: 'Rreth nesh', targetId: 'aboutMission' },
+  { label: 'Vizioni ynë', category: 'Rreth nesh', targetId: 'aboutVision' },
+  { label: 'Universiteti në shifra', category: 'Rreth nesh', targetId: 'aboutStats' },
+  { label: 'Historia e universitetit', category: 'Rreth nesh', targetId: 'aboutHistory' },
+  { label: 'Vlerat tona', category: 'Rreth nesh', targetId: 'aboutValues' },
   { label: 'Kontakti me universitetin', category: 'Rreth nesh', targetId: 'contact' },
   { label: 'Adresa dhe lokacioni', category: 'Rreth nesh', targetId: 'contact' },
   { label: 'Informacion i kontaktit', category: 'Rreth nesh', targetId: 'contact' },
-  { label: 'Kyçu në llogari', category: 'Llogaria', modalId: 'signInModal' }
+  { label: 'Kyçu në llogari', category: 'Llogaria', modalId: 'signInModal', showWhen: 'signedOut' },
+  { label: 'Dil nga llogaria', category: 'Llogaria', action: 'signOut', showWhen: 'signedIn' }
 ];
+
+/* Disa rezultate shfaqen vetëm kur përdoruesi është (ose nuk është) i kyçur */
+function isSearchItemAvailable(item) {
+  if (item.showWhen === 'signedIn') return Boolean(signedInUsername);
+  if (item.showWhen === 'signedOut') return !signedInUsername;
+  return true;
+}
 
 /* Heq shkronjat me theks që "e" të gjejë edhe "ë" dhe "c" edhe "ç" */
 function normalizeText(text) {
@@ -174,6 +190,16 @@ function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[character]));
+}
+
+/* Renditja: së pari titujt që fillojnë me fjalën e kërkuar,
+   pastaj ata ku një fjalë fillon me të, në fund të tjerët */
+function getSearchRank(item, normalizedQuery) {
+  const normalizedLabel = normalizeText(item.label);
+  if (normalizedLabel.startsWith(normalizedQuery)) return 0;
+  if (normalizedLabel.split(/\s+/).some((word) => word.startsWith(normalizedQuery))) return 1;
+  if (normalizedLabel.includes(normalizedQuery)) return 2;
+  return 3;
 }
 
 /* Thekson pjesën e tekstit që përputhet me kërkimin */
@@ -213,10 +239,12 @@ function initHeaderSearch() {
     }
 
     const normalizedQuery = normalizeText(query);
-    visibleResults = searchableItems.filter((item) =>
-      normalizeText(item.label).includes(normalizedQuery) ||
-      normalizeText(item.category).includes(normalizedQuery)
-    );
+    visibleResults = searchableItems
+      .filter((item) => isSearchItemAvailable(item) && (
+        normalizeText(item.label).includes(normalizedQuery) ||
+        normalizeText(item.category).includes(normalizedQuery)
+      ))
+      .sort((firstItem, secondItem) => getSearchRank(firstItem, normalizedQuery) - getSearchRank(secondItem, normalizedQuery));
     highlightedIndex = -1;
 
     if (visibleResults.length === 0) {
@@ -250,6 +278,8 @@ function initHeaderSearch() {
 
     if (item.newsId) {
       openNewsDetails(item.newsId);
+    } else if (item.action === 'signOut') {
+      signOutUser();
     } else if (item.modalId) {
       openModal(item.modalId);
     } else if (item.tabId) {
@@ -610,6 +640,66 @@ function initNewsDetails() {
 }
 
 /* ---------------------------------------------------------
+   Llogaria e përdoruesit: butoni "Kyçu" në header
+   Pas kyçjes butoni zëvendësohet me emrin e përdoruesit
+   dhe një menu me opsionin "Dil nga llogaria".
+   "Më mbaj në mend" e ruan kyçjen edhe pas mbylljes së shfletuesit
+   (localStorage); përndryshe vetëm për këtë skedë (sessionStorage).
+   --------------------------------------------------------- */
+const signedInUserKey = 'umibSignedInUser';
+let signedInUsername = null;
+
+/* Nga email-i merret pjesa para @, nga numri del "Studenti 123456" */
+function getDisplayName(username) {
+  if (username.includes('@')) return username.split('@')[0];
+  return `Studenti ${username}`;
+}
+
+function updateHeaderAccountState() {
+  const signInItem = document.getElementById('signInItem');
+  const accountMenu = document.getElementById('accountMenu');
+  const isSignedIn = Boolean(signedInUsername);
+
+  signInItem.hidden = isSignedIn;
+  accountMenu.hidden = !isSignedIn;
+  if (!isSignedIn) {
+    accountMenu.classList.remove('is-open');
+    return;
+  }
+
+  const displayName = getDisplayName(signedInUsername);
+  document.getElementById('accountName').textContent = displayName;
+  document.getElementById('accountUsername').textContent = signedInUsername;
+  document.getElementById('accountAvatar').textContent = signedInUsername.includes('@') ? displayName.charAt(0) : 'S';
+  document.getElementById('accountToggle').setAttribute('aria-label', `Menuja e llogarisë: ${displayName}`);
+}
+
+function signInUser(username, keepSignedIn) {
+  signedInUsername = username;
+  localStorage.removeItem(signedInUserKey);
+  sessionStorage.removeItem(signedInUserKey);
+  (keepSignedIn ? localStorage : sessionStorage).setItem(signedInUserKey, username);
+  updateHeaderAccountState();
+}
+
+function signOutUser() {
+  signedInUsername = null;
+  localStorage.removeItem(signedInUserKey);
+  sessionStorage.removeItem(signedInUserKey);
+  closeAllDropdowns();
+  closeMobileMenu();
+  updateHeaderAccountState();
+  document.getElementById('signInButton').focus();
+  showToast('Dolët nga llogaria me sukses.');
+}
+
+function initUserAccount() {
+  signedInUsername = localStorage.getItem(signedInUserKey) || sessionStorage.getItem(signedInUserKey);
+  updateHeaderAccountState();
+  document.getElementById('signOutButton').addEventListener('click', signOutUser);
+}
+
+/* ---------------------------------------------------------
    Forma e kyçjes me validim
    --------------------------------------------------------- */
 function initSignInForm() {
@@ -684,15 +774,69 @@ function initSignInForm() {
     }
 
     // Nuk ka server ende: tregojmë vetëm që të dhënat janë në rregull
-    successMessage.textContent = 'Të dhënat janë në rregull. Kyçja do të lidhet me SMU së shpejti.';
+    const username = usernameInput.value.trim();
+    successMessage.textContent = 'Të dhënat janë në rregull. Po ju kyçim...';
     successMessage.hidden = false;
     passwordInput.value = '';
 
     setTimeout(() => {
       closeModal(document.getElementById('signInModal'));
       successMessage.hidden = true;
-      showToast('Mirë se vini! Kyçja u krye me sukses.');
+      signInUser(username, rememberMeCheckbox.checked);
+      showToast(`Mirë se vini, ${getDisplayName(username)}! Kyçja u krye me sukses.`);
     }, 1500);
+  });
+}
+
+/* ---------------------------------------------------------
+   Rreth Nesh: numëruesit e shifrave dhe "Lexo më shumë"
+   --------------------------------------------------------- */
+function formatStatNumber(value, suffix) {
+  return value.toLocaleString('en-US') + suffix;
+}
+
+function animateStatNumber(numberElement) {
+  const targetValue = Number(numberElement.dataset.countTarget);
+  const suffix = numberElement.dataset.countSuffix || '';
+  const animationDuration = 1500;
+  const startTime = performance.now();
+
+  function updateFrame(currentTime) {
+    const progress = Math.min((currentTime - startTime) / animationDuration, 1);
+    const easedProgress = 1 - Math.pow(1 - progress, 3);
+    numberElement.textContent = formatStatNumber(Math.round(targetValue * easedProgress), suffix);
+    if (progress < 1) requestAnimationFrame(updateFrame);
+  }
+  requestAnimationFrame(updateFrame);
+}
+
+function initAboutSection() {
+  // Numëruesit fillojnë kur seksioni "Në Shifra" shfaqet në ekran
+  const statNumbers = document.querySelectorAll('.about-stat-number[data-count-target]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if ('IntersectionObserver' in window && !prefersReducedMotion) {
+    statNumbers.forEach((numberElement) => {
+      numberElement.textContent = formatStatNumber(0, numberElement.dataset.countSuffix || '');
+    });
+    const statsObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        animateStatNumber(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.5 });
+    statNumbers.forEach((numberElement) => statsObserver.observe(numberElement));
+  }
+
+  // "Lexo më shumë" hap dhe mbyll pjesën tjetër të historisë
+  const readMoreButton = document.getElementById('aboutReadMoreButton');
+  const historyMoreText = document.getElementById('aboutHistoryMore');
+  readMoreButton.addEventListener('click', () => {
+    const isExpanded = historyMoreText.hidden;
+    historyMoreText.hidden = !isExpanded;
+    readMoreButton.setAttribute('aria-expanded', String(isExpanded));
+    readMoreButton.firstChild.textContent = isExpanded ? 'Lexo më pak ' : 'Lexo më shumë ';
   });
 }
 
