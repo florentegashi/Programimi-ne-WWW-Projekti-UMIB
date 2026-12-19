@@ -1,0 +1,82 @@
+// Përmbledhja: e-sherbime.html | Detajet: e-sherbime.html?service=smu
+const SERVICES = {
+  'programet-studimit': { key: 'eservices.studyPrograms', icon: '📄' },
+  smu: { key: 'eservices.smu', icon: '🖥️' },
+  fleteaplikacioni: { key: 'eservices.application', icon: '📤' },
+  fletepagesa: { key: 'eservices.payment', icon: '💳' },
+  diploma: { key: 'eservices.diploma', icon: '🎓' },
+  transfer: { key: 'eservices.transfer', icon: '👥' },
+  verifikimi: { key: 'eservices.verification', icon: '✅' },
+  punesimi: { key: 'eservices.employment', icon: '📋' },
+  plagjiature: { key: 'eservices.plagiarism', icon: '🔍' },
+  'e-biblioteka': { key: 'eservices.elibrary', icon: '📚' },
+  statistika: { key: 'eservices.statistics', icon: '📊' },
+  gazeta: { key: 'eservices.gazette', icon: '📰' },
+};
+
+function renderOverview(root) {
+  const cards = Object.entries(SERVICES).map(([id, s]) => `
+    <a class="service-card" href="e-sherbime.html?service=${encodeURIComponent(id)}">
+      <div class="icon-badge">${s.icon}</div>
+      <h3>${escapeHtml(t(s.key))}</h3>
+      <p>${escapeHtml(t(s.key + '.desc'))}</p>
+    </a>`).join('');
+
+  root.innerHTML = `
+    <h1 class="page-title">${escapeHtml(t('header.eServices'))}</h1>
+    <div class="service-grid">${cards}</div>`;
+}
+
+function renderService(root, id) {
+  const s = SERVICES[id];
+  if (!s) {
+    root.innerHTML = `
+      <div class="notfound">
+        <h1>${escapeHtml(t('eservices.notFound'))}</h1>
+        <a class="btn btn-solid" href="e-sherbime.html">${escapeHtml(t('header.eServices'))}</a>
+      </div>`;
+    return;
+  }
+
+  document.title = `${t(s.key)} – Universiteti "Isa Boletini"`;
+  root.innerHTML = `
+    <a class="btn btn-back" href="e-sherbime.html">← ${escapeHtml(t('header.eServices'))}</a>
+    <div class="service-banner">
+      <div class="icon-badge">${s.icon}</div>
+      <div>
+        <h1>${escapeHtml(t(s.key))}</h1>
+        <p>${escapeHtml(t(s.key + '.desc'))}</p>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="card">
+        <h2>${escapeHtml(t('eservices.information'))}</h2>
+        <p>${escapeHtml(t('eservices.inDevelopment'))}</p>
+        <div class="howto">
+          <h3>${escapeHtml(t('eservices.howToUse'))}</h3>
+          <ol>
+            <li>${escapeHtml(t('eservices.step1'))}</li>
+            <li>${escapeHtml(t('eservices.step2'))}</li>
+            <li>${escapeHtml(t('eservices.step3'))}</li>
+            <li>${escapeHtml(t('eservices.step4'))}</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card">
+        <h3>${escapeHtml(t('eservices.workingHours'))}</h3>
+        <div class="hours">🕒 <span><strong>${escapeHtml(t('eservices.monday'))}</strong> 08:00 - 16:00</span></div>
+        <div class="hours">🕒 <span><strong>${escapeHtml(t('eservices.saturday'))}</strong> 09:00 - 13:00</span></div>
+        <div class="hours">🕒 <span><strong>${escapeHtml(t('eservices.sunday'))}</strong> ${escapeHtml(t('eservices.closed'))}</span></div>
+      </div>
+    </div>`;
+}
+
+function renderPage() {
+  const root = document.getElementById('app');
+  const id = new URLSearchParams(location.search).get('service');
+  if (id) renderService(root, id);
+  else {
+    document.title = `${t('header.eServices')} – Universiteti "Isa Boletini"`;
+    renderOverview(root);
+  }
+}
