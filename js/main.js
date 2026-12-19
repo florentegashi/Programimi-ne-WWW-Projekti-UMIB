@@ -17,8 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initUserAccount();
   initSignInForm();
   initAboutSection();
+  initContactForm();
   initFooter();
+  runPendingSearchResult();
 });
+
+/* Faqja aktuale: "home" (index.html) ose "about" (about.html) */
+const currentPageName = document.body.dataset.page || 'home';
+const pageFiles = { home: 'index.html', about: 'about.html' };
 
 /* ---------------------------------------------------------
    Toast: mesazh i shkurtër në fund të ekranit
@@ -161,18 +167,63 @@ const searchableItems = [
   { label: 'Fakulteti Juridik', category: 'Fakultetet', comingSoon: true },
   { label: 'Fakulteti i Filologjisë', category: 'Fakultetet', comingSoon: true },
   { label: 'Fakulteti i Shkencave Natyrore', category: 'Fakultetet', comingSoon: true },
-  { label: 'Rreth nesh', category: 'Rreth nesh', targetId: 'about' },
-  { label: 'Misioni ynë', category: 'Rreth nesh', targetId: 'aboutMission' },
-  { label: 'Vizioni ynë', category: 'Rreth nesh', targetId: 'aboutVision' },
-  { label: 'Universiteti në shifra', category: 'Rreth nesh', targetId: 'aboutStats' },
-  { label: 'Historia e universitetit', category: 'Rreth nesh', targetId: 'aboutHistory' },
-  { label: 'Vlerat tona', category: 'Rreth nesh', targetId: 'aboutValues' },
-  { label: 'Kontakti me universitetin', category: 'Rreth nesh', targetId: 'contact' },
-  { label: 'Adresa dhe lokacioni', category: 'Rreth nesh', targetId: 'contact' },
-  { label: 'Informacion i kontaktit', category: 'Rreth nesh', targetId: 'contact' },
+  { label: 'Rreth nesh', category: 'Rreth nesh', targetId: 'about', page: 'about' },
+  { label: 'Misioni ynë', category: 'Rreth nesh', targetId: 'aboutMission', page: 'about' },
+  { label: 'Vizioni ynë', category: 'Rreth nesh', targetId: 'aboutVision', page: 'about' },
+  { label: 'Universiteti në shifra', category: 'Rreth nesh', targetId: 'aboutStats', page: 'about' },
+  { label: 'Historia e universitetit', category: 'Rreth nesh', targetId: 'aboutHistory', page: 'about' },
+  { label: 'Vlerat tona', category: 'Rreth nesh', targetId: 'aboutValues', page: 'about' },
+  { label: 'Na kontaktoni', category: 'Kontakti', targetId: 'aboutContact', page: 'about' },
+  { label: 'Dërgo një mesazh', category: 'Kontakti', targetId: 'contactForm', page: 'about' },
+  { label: 'Orari i punës', category: 'Kontakti', targetId: 'aboutContact', page: 'about' },
+  { label: 'Vizitoni kampusin', category: 'Kontakti', targetId: 'aboutContact', page: 'about' },
+  { label: 'Adresa dhe lokacioni', category: 'Kontakti', targetId: 'contact', page: 'any' },
+  { label: 'Informacion i kontaktit', category: 'Kontakti', targetId: 'contact', page: 'any' },
   { label: 'Kyçu në llogari', category: 'Llogaria', modalId: 'signInModal', showWhen: 'signedOut' },
   { label: 'Dil nga llogaria', category: 'Llogaria', action: 'signOut', showWhen: 'signedIn' }
 ];
+
+/* Faqja ku ndodhet rezultati; "any" do të thotë që gjendet në të dyja faqet */
+function getSearchItemPage(item) {
+  if (item.page) return item.page;
+  if (item.newsId || item.tabId || item.targetId) return 'home';
+  return 'any';
+}
+
+/* Kur rezultati është në faqen tjetër, e ruajmë dhe e hapim pasi të ngarkohet ajo faqe */
+const pendingSearchKey = 'umibPendingSearchResult';
+
+function runPendingSearchResult() {
+  const pendingLabel = sessionStorage.getItem(pendingSearchKey);
+  if (!pendingLabel) return;
+  sessionStorage.removeItem(pendingSearchKey);
+  const pendingItem = searchableItems.find((item) => item.label === pendingLabel);
+  if (pendingItem) setTimeout(() => runSearchAction(pendingItem), 150);
+}
+
+function runSearchAction(item) {
+  const itemPage = getSearchItemPage(item);
+  if (itemPage !== 'any' && itemPage !== currentPageName) {
+    sessionStorage.setItem(pendingSearchKey, item.label);
+    window.location.href = pageFiles[itemPage];
+    return;
+  }
+
+  if (item.newsId) {
+    openNewsDetails(item.newsId);
+  } else if (item.action === 'signOut') {
+    signOutUser();
+  } else if (item.modalId) {
+    openModal(item.modalId);
+  } else if (item.tabId) {
+    activateInfoTab(item.tabId);
+    scrollToSection('infoSection');
+  } else if (item.targetId) {
+    scrollToSection(item.targetId);
+  } else if (item.comingSoon) {
+    showToast(`Faqja "${item.label}" është në zhvillim dhe do të shtohet së shpejti.`);
+  }
+}
 
 /* Disa rezultate shfaqen vetëm kur përdoruesi është (ose nuk është) i kyçur */
 function isSearchItemAvailable(item) {
@@ -275,21 +326,7 @@ function initHeaderSearch() {
     hideSuggestions();
     searchInput.blur();
     closeMobileMenu();
-
-    if (item.newsId) {
-      openNewsDetails(item.newsId);
-    } else if (item.action === 'signOut') {
-      signOutUser();
-    } else if (item.modalId) {
-      openModal(item.modalId);
-    } else if (item.tabId) {
-      activateInfoTab(item.tabId);
-      scrollToSection('infoSection');
-    } else if (item.targetId) {
-      scrollToSection(item.targetId);
-    } else if (item.comingSoon) {
-      showToast(`Faqja "${item.label}" është në zhvillim dhe do të shtohet së shpejti.`);
-    }
+    runSearchAction(item);
   }
 
   searchInput.addEventListener('input', renderSuggestions);
@@ -360,6 +397,7 @@ function scrollToSection(sectionId) {
    --------------------------------------------------------- */
 function initHeroSlider() {
   const slider = document.getElementById('heroSlider');
+  if (!slider) return; // slider-i ekziston vetëm në ballinë
   const slides = slider.querySelectorAll('.slide');
   const dotsContainer = document.getElementById('sliderDots');
   const autoplayDelay = 5000;
@@ -811,6 +849,7 @@ function animateStatNumber(numberElement) {
 }
 
 function initAboutSection() {
+  if (!document.getElementById('about')) return; // vetëm në about.html
   // Numëruesit fillojnë kur seksioni "Në Shifra" shfaqet në ekran
   const statNumbers = document.querySelectorAll('.about-stat-number[data-count-target]');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -837,6 +876,158 @@ function initAboutSection() {
     historyMoreText.hidden = !isExpanded;
     readMoreButton.setAttribute('aria-expanded', String(isExpanded));
     readMoreButton.firstChild.textContent = isExpanded ? 'Lexo më pak ' : 'Lexo më shumë ';
+  });
+}
+
+/* ---------------------------------------------------------
+   Na Kontaktoni: statusi i zyrës dhe forma e mesazhit
+   Nuk ka server ende, prandaj mesazhet ruhen në localStorage.
+   --------------------------------------------------------- */
+const sentContactMessagesKey = 'umibContactMessages';
+const contactMessageMaxLength = 1000;
+const contactMessageMinLength = 10;
+
+/* Zyra është e hapur E Hënë - E Premte, 08:00 - 16:00 */
+function updateOfficeStatus() {
+  const officeStatus = document.getElementById('officeStatus');
+  if (!officeStatus) return;
+  const now = new Date();
+  const currentDay = now.getDay();
+  const currentHour = now.getHours() + now.getMinutes() / 60;
+  const isOfficeOpen = currentDay >= 1 && currentDay <= 5 && currentHour >= 8 && currentHour < 16;
+  officeStatus.textContent = isOfficeOpen ? 'Tani: e hapur' : 'Tani: e mbyllur';
+  officeStatus.classList.toggle('is-open', isOfficeOpen);
+  officeStatus.classList.toggle('is-closed', !isOfficeOpen);
+}
+
+function initContactForm() {
+  const contactForm = document.getElementById('contactForm');
+  if (!contactForm) return; // forma ekziston vetëm në about.html
+
+  updateOfficeStatus();
+
+  const nameInput = document.getElementById('contactName');
+  const emailInput = document.getElementById('contactEmail');
+  const phoneInput = document.getElementById('contactPhone');
+  const subjectSelect = document.getElementById('contactSubject');
+  const messageTextarea = document.getElementById('contactMessage');
+  const characterCount = document.getElementById('contactCharacterCount');
+  const submitButton = document.getElementById('contactSubmitButton');
+  const successMessage = document.getElementById('contactSuccess');
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phonePattern = /^\+?[\d\s-]{6,20}$/;
+
+  // Çdo fushë ka rregullin e vet të validimit dhe elementin e gabimit
+  const contactFields = [
+    {
+      input: nameInput,
+      errorElement: document.getElementById('contactNameError'),
+      validate: (value) => {
+        if (!value) return 'Ju lutemi shkruani emrin tuaj.';
+        if (value.length < 3) return 'Emri duhet të ketë të paktën 3 shkronja.';
+        return '';
+      }
+    },
+    {
+      input: emailInput,
+      errorElement: document.getElementById('contactEmailError'),
+      validate: (value) => {
+        if (!value) return 'Ju lutemi shkruani email-in.';
+        if (!emailPattern.test(value)) return 'Shkruani një email të vlefshëm, p.sh. emri@email.com.';
+        return '';
+      }
+    },
+    {
+      input: phoneInput,
+      errorElement: document.getElementById('contactPhoneError'),
+      validate: (value) => (value && !phonePattern.test(value) ? 'Numri i telefonit duhet të ketë vetëm shifra, hapësira ose +.' : '')
+    },
+    {
+      input: subjectSelect,
+      errorElement: document.getElementById('contactSubjectError'),
+      validate: (value) => (value ? '' : 'Ju lutemi zgjidhni temën e mesazhit.')
+    },
+    {
+      input: messageTextarea,
+      errorElement: document.getElementById('contactMessageError'),
+      validate: (value) => {
+        if (!value) return 'Ju lutemi shkruani mesazhin.';
+        if (value.length < contactMessageMinLength) return `Mesazhi duhet të ketë të paktën ${contactMessageMinLength} karaktere.`;
+        return '';
+      }
+    }
+  ];
+
+  function setContactFieldError(field, message) {
+    field.errorElement.textContent = message;
+    const fieldWrapper = field.input.closest('.input-with-icon') || field.input;
+    fieldWrapper.classList.toggle('has-error', Boolean(message));
+    field.input.setAttribute('aria-invalid', String(Boolean(message)));
+  }
+
+  function updateCharacterCount() {
+    characterCount.textContent = `${messageTextarea.value.length} / ${contactMessageMaxLength}`;
+  }
+
+  // Nëse përdoruesi është i kyçur me email, e plotësojmë fushën e email-it
+  if (signedInUsername && emailPattern.test(signedInUsername)) {
+    emailInput.value = signedInUsername;
+  }
+
+  contactFields.forEach((field) => {
+    const eventName = field.input.tagName === 'SELECT' ? 'change' : 'input';
+    field.input.addEventListener(eventName, () => setContactFieldError(field, ''));
+    field.input.addEventListener('blur', () => {
+      const value = field.input.value.trim();
+      if (value) setContactFieldError(field, field.validate(value));
+    });
+  });
+  messageTextarea.addEventListener('input', updateCharacterCount);
+
+  contactForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    successMessage.hidden = true;
+
+    let firstInvalidField = null;
+    contactFields.forEach((field) => {
+      const errorMessage = field.validate(field.input.value.trim());
+      setContactFieldError(field, errorMessage);
+      if (errorMessage && !firstInvalidField) firstInvalidField = field;
+    });
+    if (firstInvalidField) {
+      firstInvalidField.input.focus();
+      return;
+    }
+
+    const contactMessage = {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      subject: subjectSelect.value,
+      message: messageTextarea.value.trim(),
+      sentAt: new Date().toISOString()
+    };
+
+    submitButton.disabled = true;
+    submitButton.lastChild.textContent = ' Duke dërguar...';
+
+    // Simulojmë dërgimin te serveri
+    setTimeout(() => {
+      const sentMessages = JSON.parse(localStorage.getItem(sentContactMessagesKey) || '[]');
+      sentMessages.push(contactMessage);
+      localStorage.setItem(sentContactMessagesKey, JSON.stringify(sentMessages));
+
+      contactForm.reset();
+      if (signedInUsername && emailPattern.test(signedInUsername)) emailInput.value = signedInUsername;
+      updateCharacterCount();
+      submitButton.disabled = false;
+      submitButton.lastChild.textContent = ' Dërgo Mesazhin';
+
+      successMessage.textContent = `Faleminderit, ${contactMessage.name}! Mesazhi juaj për "${contactMessage.subject}" u dërgua. Do t'ju përgjigjemi në ${contactMessage.email}.`;
+      successMessage.hidden = false;
+      showToast('Mesazhi u dërgua me sukses.');
+    }, 800);
   });
 }
 

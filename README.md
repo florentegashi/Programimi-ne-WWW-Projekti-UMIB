@@ -6,6 +6,7 @@ Ballina e Universitetit "Isa Boletini" Mitrovicë, e ndërtuar vetëm me **HTML,
 
 ```
 index.html              Faqja kryesore (ballina)
+about.html              Faqja "Rreth Nesh" me pjesën "Na Kontaktoni"
 css/style.css           Të gjitha stilet, me variabla CSS në :root
 js/main.js              Logjika: kërkimi, slider-i, tabs, modalet, footer-i
 assets/images/          Logoja e universitetit
@@ -23,7 +24,11 @@ Fotot e slider-it/lajmeve dhe harta ngarkohen nga interneti.
 - Slider-i (automatik, shigjetat, pikat, tastiera, rrëshqitja me gisht)
 - Njoftimet dhe lajmet hapin detajet në dritare (modal)
 - Skedat Studentët / Mësimdhënia / Bashkëpunimi Ndërkombëtar
-- Forma e kyçjes me validim dhe "Më mbaj në mend"
+- Kërkimi gjen edhe seksionin "Rreth Nesh" (misioni, vizioni, shifrat, historia, vlerat) dhe rendit rezultatet sipas përputhjes
+- Faqja "Rreth Nesh" (about.html): misioni, vizioni, numëruesit e animuar "Në Shifra", historia me "Lexo më shumë" dhe vlerat
+- "Na Kontaktoni" në about.html: të dhënat e kontaktit, statusi i zyrës (e hapur/e mbyllur), forma e mesazhit me validim dhe harta
+- Kërkimi funksionon në të dyja faqet; nëse rezultati është në faqen tjetër, hapet ajo faqe dhe pastaj rezultati
+- Butoni "Kyçu": forma me validim dhe "Më mbaj në mend"; pas kyçjes header-i tregon emrin e përdoruesit me menunë "Dil nga llogaria"
 - Footer: rrjetet sociale, telefoni, email-i (edhe kopjimi), harta, viti aktual, kthimi lart
 
 Butonat Dark mode dhe Gjuha (AL) janë vetëm vizualë. Lidhjet drejt faqeve që ende nuk ekzistojnë tregojnë mesazhin "në zhvillim".
