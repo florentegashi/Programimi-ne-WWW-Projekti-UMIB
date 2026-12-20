@@ -1,4 +1,4 @@
-// Lista: fakultete.html | Detajet: fakultete.html?id=inxhinieri
+// Lista: fakultetet.html | Detajet: fakultetet.html?id=inxhinieri
 const IMG = (id) => `https://images.unsplash.com/${id}?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200`;
 
 const FACULTIES = {
@@ -62,8 +62,9 @@ const FACULTIES = {
 };
 
 function renderList(root) {
+  document.title = `${t('faculties.title')} – Universiteti "Isa Boletini"`;
   const cards = Object.entries(FACULTIES).map(([id, f]) => `
-    <a class="faculty-card" href="fakultete.html?id=${encodeURIComponent(id)}">
+    <a class="faculty-card" href="fakultetet.html?id=${encodeURIComponent(id)}">
       <div class="faculty-cover" style="background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.5)), url('${f.image}')">
         <h3>${escapeHtml(t(f.nameKey))}</h3>
       </div>
@@ -88,14 +89,16 @@ function renderList(root) {
 function renderDetail(root, id) {
   const f = FACULTIES[id];
   if (!f) {
+    document.title = `${t('faculty.notFound')} – Universiteti "Isa Boletini"`;
     root.innerHTML = `
       <div class="notfound">
         <h1>${escapeHtml(t('faculty.notFound'))}</h1>
-        <a class="btn btn-solid" href="fakultete.html">${escapeHtml(t('faculty.backToFaculties'))}</a>
+        <a class="btn btn-solid" href="fakultetet.html">${escapeHtml(t('faculty.backToFaculties'))}</a>
       </div>`;
     return;
   }
 
+  document.title = `${t(f.nameKey)} – Universiteti "Isa Boletini"`;
   const programs = f.programs.map(([key, years, level]) => `
     <div class="program">
       <div>
@@ -106,7 +109,7 @@ function renderDetail(root, id) {
     </div>`).join('');
 
   root.innerHTML = `
-    <a class="btn btn-back" href="fakultete.html">← ${escapeHtml(t('faculty.backToFaculties'))}</a>
+    <a class="btn btn-back" href="fakultetet.html">← ${escapeHtml(t('faculty.backToFaculties'))}</a>
     <div class="hero" style="background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.6)), url('${f.image}')">
       <h1>${escapeHtml(t(f.nameKey))}</h1>
     </div>
@@ -131,7 +134,7 @@ function renderDetail(root, id) {
         <div class="card">
           <h3>${escapeHtml(t('faculty.applyNow'))}</h3>
           <p style="font-size:.9rem;line-height:1.5">${escapeHtml(t('faculty.applyText'))}</p>
-          <a class="btn btn-solid btn-block" href="e-sherbime.html?service=fleteaplikacioni">${escapeHtml(t('faculty.applyOnline'))}</a>
+          <a class="btn btn-solid btn-block" href="e-shebimet.html?service=fleteaplikacioni">${escapeHtml(t('faculty.applyOnline'))}</a>
         </div>
       </aside>
     </div>`;
@@ -139,8 +142,8 @@ function renderDetail(root, id) {
 
 function renderPage() {
   const root = document.getElementById('app');
+  if (!root) return;
   const id = new URLSearchParams(location.search).get('id');
-  document.title = `${t('faculties.title')} – Universiteti "Isa Boletini"`;
   if (id) renderDetail(root, id);
   else renderList(root);
 }

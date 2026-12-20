@@ -1,4 +1,4 @@
-// Përmbledhja: e-sherbime.html | Detajet: e-sherbime.html?service=smu
+// Përmbledhja: e-shebimet.html | Detajet: e-shebimet.html?service=smu
 const SERVICES = {
   'programet-studimit': { key: 'eservices.studyPrograms', icon: '📄' },
   smu: { key: 'eservices.smu', icon: '🖥️' },
@@ -15,8 +15,9 @@ const SERVICES = {
 };
 
 function renderOverview(root) {
+  document.title = `${t('header.eServices')} – Universiteti "Isa Boletini"`;
   const cards = Object.entries(SERVICES).map(([id, s]) => `
-    <a class="service-card" href="e-sherbime.html?service=${encodeURIComponent(id)}">
+    <a class="service-card" href="e-shebimet.html?service=${encodeURIComponent(id)}">
       <div class="icon-badge">${s.icon}</div>
       <h3>${escapeHtml(t(s.key))}</h3>
       <p>${escapeHtml(t(s.key + '.desc'))}</p>
@@ -30,17 +31,18 @@ function renderOverview(root) {
 function renderService(root, id) {
   const s = SERVICES[id];
   if (!s) {
+    document.title = `${t('eservices.notFound')} – Universiteti "Isa Boletini"`;
     root.innerHTML = `
       <div class="notfound">
         <h1>${escapeHtml(t('eservices.notFound'))}</h1>
-        <a class="btn btn-solid" href="e-sherbime.html">${escapeHtml(t('header.eServices'))}</a>
+        <a class="btn btn-solid" href="e-shebimet.html">${escapeHtml(t('header.eServices'))}</a>
       </div>`;
     return;
   }
 
   document.title = `${t(s.key)} – Universiteti "Isa Boletini"`;
   root.innerHTML = `
-    <a class="btn btn-back" href="e-sherbime.html">← ${escapeHtml(t('header.eServices'))}</a>
+    <a class="btn btn-back" href="e-shebimet.html">← ${escapeHtml(t('header.eServices'))}</a>
     <div class="service-banner">
       <div class="icon-badge">${s.icon}</div>
       <div>
@@ -73,10 +75,8 @@ function renderService(root, id) {
 
 function renderPage() {
   const root = document.getElementById('app');
+  if (!root) return;
   const id = new URLSearchParams(location.search).get('service');
   if (id) renderService(root, id);
-  else {
-    document.title = `${t('header.eServices')} – Universiteti "Isa Boletini"`;
-    renderOverview(root);
-  }
+  else renderOverview(root);
 }
