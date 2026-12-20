@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="sq" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Njoftime – Universiteti "Isa Boletini"</title>
+
+  <!-- JS: dark mode, AL/EN dhe filtrat jane brenda ketij file-i (poshte). CSS ne folderin css/ -->
+  <script>
+/* THEME TOGGLE (Alketa) – ngarkoje ne <head> pa defer, qe te mos ndezet drita para se me u errsu */
+(function () {
+  var KEY = 'theme';
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var theme = saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-theme-toggle]');
+    if (!btn) return;
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    btn.setAttribute('aria-pressed', next === 'dark');
+    try { localStorage.setItem(KEY, next); } catch (err) {}
+  });
+})();
+</script>
+  <style>
+/* ===== BASE: variablat e ngjyrave (Alketa) =====
+   RREGULL: askush mos shkruan ngjyra fikse. Perdorni var(--bg), var(--text), var(--card) etj. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #F3F3F3;
+  --text: #333333;
+  --text-muted: #666666;
+  --card: #ffffff;
+  --primary: #516D99;
+  --primary-contrast: #ffffff;
+  --border: #AAADBE;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .10);
+  --radius: 12px;
+}
+
+[data-theme="dark"] {
+  --bg: #14161b;
+  --text: #eceef3;
+  --text-muted: #a3a8b5;
+  --card: #1d2027;
+  --primary: #8ea8d6;
+  --primary-contrast: #14161b;
+  --border: #3a3f4b;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .45);
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  margin: 0;
+  font-family: 'Space Grotesk', -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  transition: background .2s, color .2s;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ===== THEME TOGGLE (Alketa) ===== */
+.theme-toggle {
+  width: 40px; height: 40px;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--primary); }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* ===== LANG SWITCHER (Alketa) ===== */
+.lang-switcher { position: relative; display: inline-block; }
+.lang-switcher__btn {
+  height: 40px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit; font-size: .85rem; cursor: pointer;
+}
+.lang-switcher__btn:hover { border-color: var(--primary); }
+.lang-switcher__menu {
+  position: absolute; right: 0; top: calc(100% + 6px);
+  min-width: 150px; margin: 0; padding: 6px; list-style: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+}
+.lang-switcher__menu[hidden] { display: none; }
+.lang-switcher__menu button {
+  width: 100%; padding: 8px 10px; text-align: left;
+  border: 0; border-radius: 6px; background: none;
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.lang-switcher__menu button:hover,
+.lang-switcher__menu button[aria-current="true"] { background: var(--bg); }
+
+/* ===== FAQJA NJOFTIME (Alketa) ===== */
+.njoftime-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 14px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.njoftime-bar__brand { font-weight: 600; text-decoration: none; color: var(--primary); }
+.njoftime-bar__tools { display: flex; align-items: center; gap: 10px; }
+
+.njoftime { max-width: 1100px; margin: 0 auto; padding: 40px 24px 64px; }
+.njoftime h1 { margin: 0 0 6px; font-size: 2.2rem; font-weight: 600; }
+.njoftime__subtitle { margin: 0 0 24px; color: var(--text-muted); max-width: 60ch; }
+.njoftime__back { display: inline-block; margin-bottom: 20px; color: var(--primary); text-decoration: none; }
+.njoftime__back:hover { text-decoration: underline; }
+
+/* filtrat */
+.njoftime__filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.chip {
+  padding: 8px 16px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: .9rem; cursor: pointer;
+}
+.chip:hover { border-color: var(--primary); }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
+
+/* lista */
+.njoftime__list {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+  padding: 0; margin: 0; list-style: none;
+}
+.njoftime__list[hidden], .njoftim[hidden] { display: none; }
+.njoftim {
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.njoftim__img { aspect-ratio: 16 / 9; background: var(--border); overflow: hidden; }
+.njoftim__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.njoftim__body { padding: 18px 20px 22px; }
+.njoftim__meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; font-size: .85rem; color: var(--text-muted); }
+.njoftim__tag { color: var(--primary); font-weight: 600; }
+.njoftim h2 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+.njoftim p { margin: 0; color: var(--text-muted); font-size: .95rem; }
+
+/* njoftimi i pare i dukshem: i madh, foto majtas */
+.njoftim--featured { grid-column: 1 / -1; flex-direction: row; }
+.njoftim--featured .njoftim__img { flex: 1.2; aspect-ratio: auto; min-height: 280px; }
+.njoftim--featured .njoftim__body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px; }
+.njoftim--featured h2 { font-size: 1.7rem; }
+.njoftim--featured p { font-size: 1.05rem; }
+
+.njoftime__empty { padding: 32px 0; color: var(--text-muted); }
+
+/* footer */
+.njoftime-footer { background: var(--card); border-top: 1px solid var(--border); padding: 32px 0 20px; }
+.njoftime-footer__inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 32px 80px; }
+.njoftime-footer p { margin: 4px 0 0; color: var(--text-muted); font-size: .9rem; max-width: 40ch; }
+.njoftime-footer__copy { max-width: 1052px !important; margin: 24px auto 0 !important; padding-top: 16px; border-top: 1px solid var(--border); font-size: .8rem !important; }
+
+@media (max-width: 640px) {
+  .njoftime-bar { padding: 12px 16px; }
+  .njoftime-footer__inner { padding: 0 16px; }
+  .njoftime-footer__copy { margin-left: 16px !important; margin-right: 16px !important; }
+  .njoftime { padding: 28px 16px 48px; }
+  .njoftime__list { grid-template-columns: 1fr; }
+  .njoftim--featured { flex-direction: column; }
+  .njoftim--featured .njoftim__img { min-height: 0; aspect-ratio: 16 / 9; }
+  .njoftim--featured .njoftim__body { padding: 20px; }
+  .njoftim--featured h2 { font-size: 1.3rem; }
+}
+
+  </style>
+</head>
+<body>
+  <!-- HEADER PROVIZOR: kur ta kemi partials/header.html, fshije kete bllok
+       e ngarkoje headerin me fetch() nga js/main.js. Dy butonat e mi jane ne partials/header-buttons.html -->
+  <header class="njoftime-bar">
+    <a class="njoftime-bar__brand" href="index.html">Universiteti "Isa Boletini"</a>
+    <div class="njoftime-bar__tools">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+
+        <div class="lang-switcher">
+          <button class="lang-switcher__btn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span data-lang-current>AL</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="lang-switcher__menu" hidden>
+            <li><button type="button" data-lang-option="al" data-i18n="header.langAl">Shqip</button></li>
+            <li><button type="button" data-lang-option="en" data-i18n="header.langEn">English</button></li>
+          </ul>
+        </div>
+    </div>
+  </header>
+
+  <main class="njoftime">
+    <a class="njoftime__back" href="index.html" data-i18n="common.backToHome">Kthehu në Ballina</a>
+    <h1 data-i18n="news.title">Njoftime</h1>
+    <p class="njoftime__subtitle" data-i18n="news.subtitle"></p>
+
+    <div class="njoftime__filters" role="group" aria-label="Filtro sipas kategorisë" data-i18n-aria="news.filter.label">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true" data-i18n="news.filter.all">Të gjitha</button>
+      <button type="button" class="chip" data-filter="academic" aria-pressed="false" data-i18n="news.category.academic">Akademike</button>
+      <button type="button" class="chip" data-filter="exams" aria-pressed="false" data-i18n="news.category.exams">Provimet</button>
+      <button type="button" class="chip" data-filter="financial" aria-pressed="false" data-i18n="news.category.financial">Financiare</button>
+      <button type="button" class="chip" data-filter="event" aria-pressed="false" data-i18n="news.category.event">Ngjarje</button>
+    </div>
+
+    <ul class="njoftime__list">
+      <li class="njoftim" data-category="academic" data-date="2026-05-18">
+        <div class="njoftim__img"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div class="njoftim__body">
+          <div class="njoftim__meta"><span class="njoftim__tag" data-i18n="news.category.academic"></span><time datetime="2026-05-18" data-i18n="news.item4.date"></time></div>
+          <h2 data-i18n="news.item4.title"></h2>
+          <p data-i18n="news.item4.description"></p>
+        </div>
+      </li>
+      <li class="njoftim" data-category="exams" data-date="2026-05-17">
+        <div class="njoftim__img"><img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div class="njoftim__body">
+          <div class="njoftim__meta"><span class="njoftim__tag" data-i18n="news.category.exams"></span><time datetime="2026-05-17" data-i18n="news.item5.date"></time></div>
+          <h2 data-i18n="news.item5.title"></h2>
+          <p data-i18n="news.item5.description"></p>
+        </div>
+      </li>
+      <li class="njoftim" data-category="financial" data-date="2026-05-08">
+        <div class="njoftim__img"><img src="https://images.unsplash.com/photo-1648301033733-44554c74ec50?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div class="njoftim__body">
+          <div class="njoftim__meta"><span class="njoftim__tag" data-i18n="news.category.financial"></span><time datetime="2026-05-08" data-i18n="news.item3.date"></time></div>
+          <h2 data-i18n="news.item3.title"></h2>
+          <p data-i18n="news.item3.description"></p>
+        </div>
+      </li>
+      <li class="njoftim" data-category="academic" data-date="2026-05-03">
+        <div class="njoftim__img"><img src="https://images.unsplash.com/photo-1501503069356-3c6b82a17d89?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div class="njoftim__body">
+          <div class="njoftim__meta"><span class="njoftim__tag" data-i18n="news.category.academic"></span><time datetime="2026-05-03" data-i18n="news.item1.date"></time></div>
+          <h2 data-i18n="news.item1.title"></h2>
+          <p data-i18n="news.item1.description"></p>
+        </div>
+      </li>
+      <li class="njoftim" data-category="event" data-date="2026-05-01">
+        <div class="njoftim__img"><img src="https://images.unsplash.com/photo-1606761568499-6d2451b23c66?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div class="njoftim__body">
+          <div class="njoftim__meta"><span class="njoftim__tag" data-i18n="news.category.event"></span><time datetime="2026-05-01" data-i18n="news.item2.date"></time></div>
+          <h2 data-i18n="news.item2.title"></h2>
+          <p data-i18n="news.item2.description"></p>
+        </div>
+      </li>
+    </ul>
+    <p class="njoftime__empty" data-i18n="news.empty" hidden></p>
+  </main>
+
+  <!-- FOOTER PROVIZOR: kur ta kemi partials/footer.html, fshije -->
+  <footer class="njoftime-footer">
+    <div class="njoftime-footer__inner">
+      <div>
+        <strong data-i18n="footer.university"></strong>
+        <p data-i18n="footer.institution"></p>
+      </div>
+      <div>
+        <strong data-i18n="footer.contact"></strong>
+        <p><span data-i18n="footer.address1"></span><br><span data-i18n="footer.address2"></span></p>
+      </div>
+    </div>
+    <p class="njoftime-footer__copy" data-i18n="footer.copyright"></p>
+  </footer>
+
+<script>
+/* Shqip – secili shton vetem celesat e pjeses se vet (prefiks: header.*, news.*, footer.* ...) */
+window.I18N = window.I18N || {};
+window.I18N.al = Object.assign(window.I18N.al || {}, {
+  'page.title': 'Njoftime – Universiteti "Isa Boletini"',
+  'header.langAl': 'Shqip',
+  'header.langEn': 'English',
+  'common.backToHome': 'Kthehu në Ballina',
+  'news.filter.all': 'Të gjitha',
+  'news.filter.label': 'Filtro sipas kategorisë',
+  'news.count': 'njoftime',
+  'news.empty': 'Nuk ka njoftime në këtë kategori.',
+  'news.readMore': 'Lexo më shumë',
+  'footer.university': 'Universiteti "Isa Boletini" - Mitrovicë',
+  'footer.institution': 'Institucion i akredituar i arsimit të lartë në Kosovë.',
+  'footer.contact': 'Kontakti',
+  'footer.address1': 'Rr. Ukshin Kovaçica. 40000 Mitrovicë',
+  'footer.address2': 'Republika e Kosovës',
+  'footer.copyright': '© 2026 Universiteti "Isa Boletini" Mitrovicë. Të gjitha të drejtat e rezervuara.',
+  'news.title': 'Njoftime',
+  'news.subtitle': 'Të gjitha njoftimet dhe lajmërimet e rëndësishme për studentët dhe stafin akademik.',
+  'news.category.academic': 'Akademike',
+  'news.category.exams': 'Provimet',
+  'news.category.financial': 'Financiare',
+  'news.category.event': 'Ngjarje',
+  'news.item1.title': 'Orar i ri akademik për vitin 2026/2027',
+  'news.item1.date': '3 Maj 2026',
+  'news.item1.description': 'Është publikuar orari i ri akademik për vitin 2026/2027. Orari është i disponueshëm në platformën SMU.',
+  'news.item2.title': 'Konferenca ndërkombëtare e shkencës - aplikoni tani',
+  'news.item2.date': '1 Maj 2026',
+  'news.item2.description': 'Universiteti do të organizojë Konferencën Ndërkombëtare të Shkencës dhe Inovacionit më 22 Maj 2026.',
+  'news.item3.title': 'Thirrje për aplikime - Bursa për studentë të shkëlqyer',
+  'news.item3.date': '8 Maj 2026',
+  'news.item3.description': 'Universiteti ka hapur aplikimin për bursat e vitit akademik 2026/2027 për studentët me rezultate të shkëlqyera.',
+  'news.item4.title': 'Regjistrimi për Semestrin e Ri',
+  'news.item4.date': '18 Maj 2026',
+  'news.item4.description': 'Regjistrimi për semestrin e ri do të fillojë më 1 Qershor 2026. Të gjithë studentët duhet të regjistrohen përmes platformës SMU.',
+  'news.item5.title': 'Ndryshim në Orarin e Provimeve',
+  'news.item5.date': '17 Maj 2026',
+  'news.item5.description': 'Provimi i Matematikës së Përparuar është zhvendosur nga data 25 Maj në datën 28 Maj 2026.'
+});
+/* English */
+window.I18N = window.I18N || {};
+window.I18N.en = Object.assign(window.I18N.en || {}, {
+  'page.title': 'News – University "Isa Boletini"',
+  'header.langAl': 'Shqip',
+  'header.langEn': 'English',
+  'common.backToHome': 'Back to Home',
+  'news.filter.all': 'All',
+  'news.filter.label': 'Filter by category',
+  'news.count': 'announcements',
+  'news.empty': 'There are no announcements in this category.',
+  'news.readMore': 'Read more',
+  'footer.university': 'University "Isa Boletini" - Mitrovica',
+  'footer.institution': 'Accredited higher education institution in Kosovo.',
+  'footer.contact': 'Contact',
+  'footer.address1': 'Ukshin Kovaçica St. 40000 Mitrovica',
+  'footer.address2': 'Republic of Kosovo',
+  'footer.copyright': '© 2026 University "Isa Boletini" Mitrovica. All rights reserved.',
+  'news.title': 'News',
+  'news.subtitle': 'All important news and announcements for students and academic staff.',
+  'news.category.academic': 'Academic',
+  'news.category.exams': 'Exams',
+  'news.category.financial': 'Financial',
+  'news.category.event': 'Event',
+  'news.item1.title': 'New academic schedule for 2026/2027',
+  'news.item1.date': 'May 3, 2026',
+  'news.item1.description': 'The new academic schedule for the year 2026/2027 has been published. The schedule is available on the UMS platform.',
+  'news.item2.title': 'International science conference - apply now',
+  'news.item2.date': 'May 1, 2026',
+  'news.item2.description': 'The University will organize the International Conference on Science and Innovation on May 22, 2026.',
+  'news.item3.title': 'Call for applications - Scholarships for excellent students',
+  'news.item3.date': 'May 8, 2026',
+  'news.item3.description': 'The University has opened applications for academic year 2026/2027 scholarships for students with excellent results.',
+  'news.item4.title': 'Registration for New Semester',
+  'news.item4.date': 'May 18, 2026',
+  'news.item4.description': 'Registration for the new semester will begin on June 1, 2026. All students must register through the UMS platform.',
+  'news.item5.title': 'Change in Exam Schedule',
+  'news.item5.date': 'May 17, 2026',
+  'news.item5.description': 'The Advanced Mathematics exam has been moved from May 25 to May 28, 2026.'
+});
+/* LANG SWITCHER (Alketa) – tekstet jane ne js/i18n/al.js dhe en.js
+   Ne HTML: data-i18n="celesi" (tekst), data-i18n-placeholder="celesi" (placeholder) */
+(function () {
+  var KEY = 'lang';
+  var LANGS = ['al', 'en'];
+
+  function getLang() {
+    var l = null;
+    try { l = localStorage.getItem(KEY); } catch (e) {}
+    return LANGS.indexOf(l) > -1 ? l : 'al';
+  }
+
+  function apply(lang) {
+    var dict = (window.I18N && window.I18N[lang]) || {};
+    document.documentElement.lang = lang === 'al' ? 'sq' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var v = dict[el.getAttribute('data-i18n')];
+      if (v) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var v = dict[el.getAttribute('data-i18n-placeholder')];
+      if (v) el.setAttribute('placeholder', v);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var v = dict[el.getAttribute('data-i18n-aria')];
+      if (v) el.setAttribute('aria-label', v);
+    });
+    document.querySelectorAll('[data-lang-current]').forEach(function (el) { el.textContent = lang.toUpperCase(); });
+    document.querySelectorAll('[data-lang-option]').forEach(function (b) {
+      b.setAttribute('aria-current', b.getAttribute('data-lang-option') === lang);
+    });
+    if (dict['page.title']) document.title = dict['page.title'];
+  }
+
+  function closeMenus() {
+    document.querySelectorAll('.lang-switcher__menu').forEach(function (m) { m.hidden = true; });
+    document.querySelectorAll('.lang-switcher__btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var toggle = e.target.closest('.lang-switcher__btn');
+    var option = e.target.closest('[data-lang-option]');
+    if (toggle) {
+      var menu = toggle.parentNode.querySelector('.lang-switcher__menu');
+      var open = menu.hidden;
+      closeMenus();
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', open);
+    } else if (option) {
+      var lang = option.getAttribute('data-lang-option');
+      try { localStorage.setItem(KEY, lang); } catch (err) {}
+      apply(lang);
+      closeMenus();
+    } else {
+      closeMenus();
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+
+  /* Nese header-i ngarkohet me fetch(), thirre window.applyLang() pasi te futet ne faqe */
+  window.applyLang = function () { apply(getLang()); };
+  document.addEventListener('DOMContentLoaded', window.applyLang);
+})();
+/* FAQJA NJOFTIME (Alketa) – filtrimi sipas kategorise; njoftimi i pare i dukshem del si i madh */
+(function () {
+  var list = document.querySelector('.njoftime__list');
+  if (!list) return;
+  var items = Array.prototype.slice.call(list.children);
+  var chips = document.querySelectorAll('.chip');
+  var empty = document.querySelector('.njoftime__empty');
+
+  function show(cat) {
+    var first = true, n = 0;
+    items.forEach(function (li) {
+      var ok = cat === 'all' || li.getAttribute('data-category') === cat;
+      li.hidden = !ok;
+      li.classList.toggle('njoftim--featured', ok && first);
+      if (ok) { first = false; n++; }
+    });
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-filter') === cat); });
+    empty.hidden = n > 0;
+  }
+
+  document.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (chip) show(chip.getAttribute('data-filter'));
+  });
+  show('all');
+})();
+</script>
+</body>
+</html>
