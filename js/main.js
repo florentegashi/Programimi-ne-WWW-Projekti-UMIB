@@ -796,6 +796,7 @@ function initSignInForm() {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     successMessage.hidden = true;
+    successMessage.classList.remove('is-error');
 
     const usernameMessage = validateUsername();
     const passwordMessage = validatePassword();
@@ -811,18 +812,11 @@ function initSignInForm() {
       localStorage.removeItem(rememberedUserKey);
     }
 
-    // Nuk ka server ende: tregojmë vetëm që të dhënat janë në rregull
-    const username = usernameInput.value.trim();
-    successMessage.textContent = 'Të dhënat janë në rregull. Po ju kyçim...';
-    successMessage.hidden = false;
+    // Kyçja nuk është zhvilluar ende: askush nuk mund të hyjë në llogari
     passwordInput.value = '';
-
-    setTimeout(() => {
-      closeModal(document.getElementById('signInModal'));
-      successMessage.hidden = true;
-      signInUser(username, rememberMeCheckbox.checked);
-      showToast(`Mirë se vini, ${getDisplayName(username)}! Kyçja u krye me sukses.`);
-    }, 1500);
+    successMessage.textContent = 'Nuk jeni regjistruar. Funksioni i kyçjes nuk është zhvilluar ende.';
+    successMessage.classList.add('is-error');
+    successMessage.hidden = false;
   });
 }
 
@@ -1024,9 +1018,9 @@ function initContactForm() {
       submitButton.disabled = false;
       submitButton.lastChild.textContent = ' Dërgo Mesazhin';
 
-      successMessage.textContent = `Faleminderit, ${contactMessage.name}! Mesazhi juaj për "${contactMessage.subject}" u dërgua. Do t'ju përgjigjemi në ${contactMessage.email}.`;
+      successMessage.textContent = `Faleminderit, ${contactMessage.name}! Ky funksion përdoret vetëm për demonstrim: mesazhi juaj për "${contactMessage.subject}" nuk është dërguar realisht.`;
       successMessage.hidden = false;
-      showToast('Mesazhi u dërgua me sukses.');
+      showToast('Ky funksion përdoret vetëm për demonstrim.');
     }, 800);
   });
 }
