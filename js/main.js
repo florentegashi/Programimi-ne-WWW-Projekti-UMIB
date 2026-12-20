@@ -4,6 +4,7 @@
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initSubPages();
   initToastNotifications();
   initComingSoonLinks();
   initSmoothScrollToTop();
@@ -22,9 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
   runPendingSearchResult();
 });
 
-/* Faqja aktuale: "home" (index.html) ose "about" (about.html) */
+/* Faqja aktuale: "home" (index.html), "about" (about.html),
+   "faculties" (faculties.html) ose "eservices" (e-services.html) */
 const currentPageName = document.body.dataset.page || 'home';
-const pageFiles = { home: 'index.html', about: 'about.html' };
+const pageFiles = { home: 'index.html', about: 'about.html', faculties: 'faculties.html', eservices: 'e-services.html' };
 
 /* ---------------------------------------------------------
    Toast: mesazh i shkurtër në fund të ekranit
@@ -161,12 +163,18 @@ const searchableItems = [
   { label: 'Erasmus+', category: 'Ndërkombëtare', tabId: 'tabInternational' },
   { label: 'Marrëveshjet e bashkëpunimit', category: 'Ndërkombëtare', tabId: 'tabInternational' },
   { label: 'Projektet HERAS+', category: 'Ndërkombëtare', tabId: 'tabInternational' },
-  { label: 'Fakulteti i Inxhinierisë', category: 'Fakultetet', comingSoon: true },
-  { label: 'Fakulteti i Ekonomisë', category: 'Fakultetet', comingSoon: true },
-  { label: 'Fakulteti i Mjekësisë', category: 'Fakultetet', comingSoon: true },
-  { label: 'Fakulteti Juridik', category: 'Fakultetet', comingSoon: true },
-  { label: 'Fakulteti i Filologjisë', category: 'Fakultetet', comingSoon: true },
-  { label: 'Fakulteti i Shkencave Natyrore', category: 'Fakultetet', comingSoon: true },
+  { label: 'Fakulteti i Inxhinierisë', category: 'Fakultetet', url: 'faculties.html?id=inxhinieri' },
+  { label: 'Fakulteti i Ekonomisë', category: 'Fakultetet', url: 'faculties.html?id=ekonomi' },
+  { label: 'Fakulteti i Mjekësisë', category: 'Fakultetet', url: 'faculties.html?id=mjekesi' },
+  { label: 'Fakulteti Juridik', category: 'Fakultetet', url: 'faculties.html?id=juridik' },
+  { label: 'Të gjitha fakultetet', category: 'Fakultetet', url: 'faculties.html' },
+  { label: 'Të gjitha e-shërbimet', category: 'E-Shërbime', url: 'e-services.html' },
+  { label: 'Fletëaplikacioni', category: 'E-Shërbime', url: 'e-services.html?service=fleteaplikacioni' },
+  { label: 'Fletëpagesa', category: 'E-Shërbime', url: 'e-services.html?service=fletepagesa' },
+  { label: 'Diploma', category: 'E-Shërbime', url: 'e-services.html?service=diploma' },
+  { label: 'Verifikimi i dokumenteve', category: 'E-Shërbime', url: 'e-services.html?service=verifikimi' },
+  { label: 'Fakulteti i Filologjisë', category: 'Fakultetet', url: 'faculties.html?id=filologji' },
+  { label: 'Fakulteti i Shkencave Natyrore', category: 'Fakultetet', url: 'faculties.html?id=shkenca' },
   { label: 'Rreth nesh', category: 'Rreth nesh', targetId: 'about', page: 'about' },
   { label: 'Misioni ynë', category: 'Rreth nesh', targetId: 'aboutMission', page: 'about' },
   { label: 'Vizioni ynë', category: 'Rreth nesh', targetId: 'aboutVision', page: 'about' },
@@ -202,6 +210,11 @@ function runPendingSearchResult() {
 }
 
 function runSearchAction(item) {
+  if (item.url) {
+    window.location.href = item.url;
+    return;
+  }
+
   const itemPage = getSearchItemPage(item);
   if (itemPage !== 'any' && itemPage !== currentPageName) {
     sessionStorage.setItem(pendingSearchKey, item.label);
@@ -1052,4 +1065,292 @@ function initFooter() {
   const toggleBackToTop = () => backToTopButton.classList.toggle('is-visible', window.scrollY > 400);
   window.addEventListener('scroll', toggleBackToTop, { passive: true });
   toggleBackToTop();
+}
+
+/* =========================================================
+   Faqet Fakultetet (faculties.html) dhe E-Shërbime (e-services.html)
+   Përmbajtja ndërtohet këtu sipas data-page të <body>.
+   Lista: faculties.html  | Detajet: faculties.html?id=inxhinieri
+   Lista: e-services.html | Detajet: e-services.html?service=smu
+   Emrat e faqeve dhe titujt e skedës (<title>) janë në anglisht, teksti brenda faqeve në shqip.
+   ========================================================= */
+const unsplashImage = (photoId) => `https://images.unsplash.com/${photoId}?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200`;
+
+const faculties = {
+  inxhinieri: {
+    name: 'Fakulteti i Inxhinierisë',
+    titleEn: 'Faculty of Engineering',
+    shortDescription: 'Programet studimore në inxhinieri elektrike, mekanike, kompjuterike dhe ndërtimore.',
+    description: 'Fakulteti i Inxhinierisë ofron programe të akredituara në fusha të ndryshme të inxhinierisë, duke përgatitur studentët për karriera të suksesshme në industri dhe hulumtim.',
+    image: unsplashImage('photo-1581092160562-40aa08e78837'),
+    stats: { students: 850, staff: 45, research: 12 },
+    programs: [
+      ['Inxhinieri Elektrike', 4, 'Bachelor'], ['Inxhinieri Mekanike', 4, 'Bachelor'],
+      ['Inxhinieri Kompjuterike', 4, 'Bachelor'], ['Inxhinieri Ndërtimore', 4, 'Bachelor'],
+      ['Inxhinieri Elektronike', 2, 'Master'], ['Teknologji të Avancuara', 2, 'Master']
+    ]
+  },
+  ekonomi: {
+    name: 'Fakulteti i Ekonomisë',
+    titleEn: 'Faculty of Economics',
+    shortDescription: 'Studimet në ekonomi, biznes, menaxhment dhe financa.',
+    description: 'Programet tona në ekonomi dhe biznes përgatitin liderë të biznesit dhe ekspertë financiarë për tregun global.',
+    image: unsplashImage('photo-1454165804606-c3d57bc86b40'),
+    stats: { students: 720, staff: 38, research: 8 },
+    programs: [
+      ['Ekonomi', 3, 'Bachelor'], ['Menaxhim Biznesi', 3, 'Bachelor'],
+      ['Financa dhe Kontabilitet', 3, 'Bachelor'], ['Marketing', 3, 'Bachelor'],
+      ['MBA', 2, 'Master']
+    ]
+  },
+  mjekesi: {
+    name: 'Fakulteti i Mjekësisë',
+    titleEn: 'Faculty of Medicine',
+    shortDescription: 'Programet për përgatitjen e profesionistëve të kujdesit shëndetësor.',
+    description: 'Programet mjekësore ofrojnë arsimim të nivelit të lartë për përgatitjen e profesionistëve të kujdesit shëndetësor.',
+    image: unsplashImage('photo-1576091160399-112ba8d25d1d'),
+    stats: { students: 650, staff: 52, research: 15 },
+    programs: [
+      ['Mjekësi e Përgjithshme', 6, 'Bachelor'], ['Infermieri', 3, 'Bachelor'],
+      ['Farmaci', 5, 'Bachelor'], ['Specializime Mjekësore', '3-5', 'Specializim']
+    ]
+  },
+  juridik: {
+    name: 'Fakulteti Juridik',
+    titleEn: 'Faculty of Law',
+    shortDescription: 'Studimet për të drejtat, jurisprudencë dhe drejtësi.',
+    description: 'Përgatitja e juristëve dhe profesionistëve të drejtësisë me njohuri të thella në sistemin juridik.',
+    image: unsplashImage('photo-1589829545856-d10d557cf95f'),
+    stats: { students: 580, staff: 32, research: 6 },
+    programs: [['Drejtësi', 4, 'Bachelor'], ['Të Drejtat e Njeriut', 2, 'Master'], ['E Drejta Ndërkombëtare', 2, 'Master']]
+  },
+  filologji: {
+    name: 'Fakulteti i Filologjisë',
+    titleEn: 'Faculty of Philology',
+    shortDescription: 'Gjuhësi, letërsi dhe studime kulturore.',
+    description: 'Studimet gjuhësore dhe letrare për zhvillimin e ekspertëve të gjuhës dhe kulturës.',
+    image: unsplashImage('photo-1481627834876-b7833e8f5570'),
+    stats: { students: 420, staff: 28, research: 5 },
+    programs: [
+      ['Gjuhë Shqipe', 3, 'Bachelor'], ['Gjuhë Angleze', 3, 'Bachelor'],
+      ['Gjuhë Gjermane', 3, 'Bachelor'], ['Letërsi e Krahasuar', 2, 'Master'],
+      ['Përkthim dhe Interpretim', 2, 'Master']
+    ]
+  },
+  shkenca: {
+    name: 'Fakulteti i Shkencave Natyrore',
+    titleEn: 'Faculty of Natural Sciences',
+    shortDescription: 'Matematikë, fizikë, kimi, biologji dhe shkencat e mjedisit.',
+    description: 'Programe në shkencat ekzakte dhe natyrore për formimin e shkencëtarëve të së ardhmes.',
+    image: unsplashImage('photo-1532094349884-543bc11b234d'),
+    stats: { students: 390, staff: 35, research: 10 },
+    programs: [
+      ['Matematikë', 3, 'Bachelor'], ['Fizikë', 3, 'Bachelor'],
+      ['Kimi', 3, 'Bachelor'], ['Biologji', 3, 'Bachelor'],
+      ['Shkenca Mjedisore', 2, 'Master'], ['Matematikë e Aplikuar', 2, 'Master']
+    ]
+  }
+};
+
+/* Ikonat (SVG nga Lucide, të njëjtat si te projekti React) */
+const lucideIcons = {
+  'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
+  'monitor': '<rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" />',
+  'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" />',
+  'credit-card': '<rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" />',
+  'award': '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /><circle cx="12" cy="8" r="6" />',
+  'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />',
+  'circle-check-big': '<path d="M21.801 10A10 10 0 1 1 17 3.335" /><path d="m9 11 3 3L22 4" />',
+  'file-check': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="m9 15 2 2 4-4" />',
+  'search': '<circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />',
+  'book-open': '<path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />',
+  'chart-no-axes-column-increasing': '<line x1="12" x2="12" y1="20" y2="10" /><line x1="18" x2="18" y1="20" y2="4" /><line x1="6" x2="6" y1="20" y2="16" />',
+  'clock': '<circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />',
+  'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />',
+  'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />'
+};
+
+function lucideIcon(name, extraClass = '') {
+  return `<svg class="icon icon-${name} ${extraClass}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lucideIcons[name] || ''}</svg>`;
+}
+
+const eServices = {
+  'programet-studimit': { name: 'Programet e Studimit', titleEn: 'Study Programs', icon: 'file-text', description: 'Informacion i detajuar për të gjitha programet studimore që ofron universiteti.' },
+  smu: { name: 'SMU - Sistemi i Menaxhimit të Universitetit', titleEn: 'UMS - University Management System', icon: 'monitor', description: 'Platforma online për menaxhimin e aktiviteteve akademike, notave dhe orëve.' },
+  fleteaplikacioni: { name: 'Fletëaplikacioni', titleEn: 'Application Form', icon: 'upload', description: 'Apliko online për regjistrim në programet tona studimore.' },
+  fletepagesa: { name: 'Fletëpagesa', titleEn: 'Payment Slip', icon: 'credit-card', description: 'Menaxho pagesat e shkollimit dhe shiko historikun e pagesave.' },
+  diploma: { name: 'Diploma', titleEn: 'Diploma', icon: 'award', description: 'Kërko dhe merr kopje të diplomës së studimeve.' },
+  transfer: { name: 'Aplikim për Transfer', titleEn: 'Transfer Application', icon: 'users', description: 'Apliko për transferim nga universitete të tjera.' },
+  verifikimi: { name: 'Verifikimi i Dokumenteve', titleEn: 'Document Verification', icon: 'circle-check-big', description: 'Verifiko vërtetësinë e dokumenteve të lëshuara nga universiteti.' },
+  punesimi: { name: 'Aplikacion Punësimi', titleEn: 'Employment Application', icon: 'file-check', description: 'Apliko për pozicione të hapura akademike dhe administrative.' },
+  plagjiature: { name: 'Vegla për Plagjiaturë', titleEn: 'Plagiarism Tool', icon: 'search', description: 'Kontrollo dokumentet për plagjiaturë dhe origjinalitet.' },
+  'e-biblioteka': { name: 'E-Biblioteka', titleEn: 'E-Library', icon: 'book-open', description: 'Qasje në resurset digjitale, libra elektronikë dhe revista shkencore.' },
+  statistika: { name: 'Statistika', titleEn: 'Statistics', icon: 'chart-no-axes-column-increasing', description: 'Statistika dhe të dhëna për universitetin, studentët dhe programet.' },
+  gazeta: { name: 'Gazeta Zyrtare', titleEn: 'Official Gazette', icon: 'file-text', description: 'Shfleto publikimet zyrtare dhe njoftimet e universitetit.' }
+};
+
+/* Titulli i skedës (anglisht) */
+function setTabTitle(tabTitle) {
+  document.title = `${tabTitle} | Universiteti "Isa Boletini" Mitrovicë`;
+}
+
+function renderNotFound(container, message, backHref, backLabel, tabTitle) {
+  setTabTitle(tabTitle);
+  container.innerHTML = `
+    <div class="subpage-not-found">
+      <h1>${escapeHtml(message)}</h1>
+      <a class="button button-primary" href="${backHref}">${escapeHtml(backLabel)}</a>
+    </div>`;
+}
+
+function renderFacultyList(container) {
+  setTabTitle('Faculties');
+  container.innerHTML = `
+    <div class="subpage-heading">
+      <h1>Fakultetet</h1>
+      <p>Zbulo programet studimore dhe mundësitë që ofrojnë fakultetet tona.</p>
+    </div>
+    <div class="faculty-list">${Object.entries(faculties).map(([facultyId, faculty]) => `
+      <a class="faculty-card" href="faculties.html?id=${encodeURIComponent(facultyId)}">
+        <div class="faculty-card-cover" style="background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.5)), url('${faculty.image}')">
+          <h3>${escapeHtml(faculty.name)}</h3>
+        </div>
+        <div class="faculty-card-body">
+          <div>
+            <p>${escapeHtml(faculty.shortDescription)}</p>
+            <div class="faculty-card-meta">
+              <span>${lucideIcon('users')} ${faculty.stats.students} studentë</span>
+              <span>${lucideIcon('book-open')} ${faculty.programs.length} programe</span>
+            </div>
+          </div>
+          <span class="button-outline">Shiko detajet ${lucideIcon('arrow-right')}</span>
+        </div>
+      </a>`).join('')}
+    </div>`;
+}
+
+function renderFacultyDetails(container, facultyId) {
+  const faculty = faculties[facultyId];
+  if (!faculty) {
+    renderNotFound(container, 'Fakulteti nuk u gjet', 'faculties.html', 'Kthehu te Fakultetet', 'Faculty not found');
+    return;
+  }
+
+  setTabTitle(faculty.titleEn);
+  const programRows = faculty.programs.map(([programName, years, level]) => `
+    <li class="program-row">
+      <div>
+        <h4>${escapeHtml(programName)}</h4>
+        <span class="program-years">${lucideIcon('clock')} ${years} vite</span>
+      </div>
+      <span class="program-level">${escapeHtml(level)}</span>
+    </li>`).join('');
+
+  container.innerHTML = `
+    <a class="subpage-back" href="faculties.html">${lucideIcon('arrow-left')} Kthehu te Fakultetet</a>
+    <div class="faculty-hero" style="background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.6)), url('${faculty.image}')">
+      <h1>${escapeHtml(faculty.name)}</h1>
+    </div>
+    <div class="subpage-layout">
+      <div>
+        <div class="subpage-card">
+          <h2>Rreth Fakultetit</h2>
+          <p class="subpage-lead">${escapeHtml(faculty.description)}</p>
+        </div>
+        <div class="subpage-card">
+          <h2>Programet e Studimit</h2>
+          <ul class="program-list">${programRows}</ul>
+        </div>
+      </div>
+      <aside>
+        <div class="subpage-card">
+          <h3>Statistika</h3>
+          <div class="stat-list">
+            <div class="stat-box"><span class="stat-box-label">${lucideIcon('users')} Studentë</span><strong>${faculty.stats.students}</strong></div>
+            <div class="stat-box"><span class="stat-box-label">${lucideIcon('graduation-cap')} Stafi akademik</span><strong>${faculty.stats.staff}</strong></div>
+            <div class="stat-box"><span class="stat-box-label">${lucideIcon('award')} Projekte hulumtuese</span><strong>${faculty.stats.research}</strong></div>
+          </div>
+        </div>
+        <div class="subpage-card">
+          <h3>Apliko Tani</h3>
+          <p class="subpage-small">Të interesuar për të studiuar në këtë fakultet? Fillo aplikimin online.</p>
+          <a class="button button-primary subpage-button-block" href="e-services.html?service=fleteaplikacioni">Apliko Online</a>
+        </div>
+      </aside>
+    </div>`;
+}
+
+function renderEServiceList(container) {
+  setTabTitle('E-Services');
+  container.innerHTML = `
+    <div class="subpage-heading">
+      <h1>E-Shërbimet</h1>
+      <p>Të gjitha shërbimet elektronike të universitetit në një vend.</p>
+    </div>
+    <div class="service-grid">${Object.entries(eServices).map(([serviceId, service]) => `
+      <a class="service-card" href="e-services.html?service=${encodeURIComponent(serviceId)}">
+        <span class="service-icon">${lucideIcon(service.icon)}</span>
+        <h3>${escapeHtml(service.name)}</h3>
+        <p>${escapeHtml(service.description)}</p>
+      </a>`).join('')}
+    </div>`;
+}
+
+function renderEServiceDetails(container, serviceId) {
+  const service = eServices[serviceId];
+  if (!service) {
+    renderNotFound(container, 'Shërbimi nuk u gjet', 'e-services.html', 'Kthehu te E-Shërbimet', 'Service not found');
+    return;
+  }
+
+  setTabTitle(service.titleEn);
+  container.innerHTML = `
+    <a class="subpage-back" href="e-services.html">${lucideIcon('arrow-left')} Kthehu te E-Shërbimet</a>
+    <div class="service-hero">
+      ${lucideIcon(service.icon, 'service-hero-icon')}
+      <div>
+        <h1>${escapeHtml(service.name)}</h1>
+        <p>${escapeHtml(service.description)}</p>
+      </div>
+    </div>
+    <div class="subpage-card service-details">
+      <div>
+        <h2>Informacion</h2>
+        <p class="subpage-lead">Ky shërbim është aktualisht në zhvillim. Ju lutemi kontaktoni administratën për më shumë informacion.</p>
+        <div class="service-steps-box">
+          <h3>Si ta përdorni këtë shërbim</h3>
+          <ol class="service-steps">
+            <li>Kyçuni në platformë me kredencialet tuaja</li>
+            <li>Zgjidhni opsionin përkatës nga menuja</li>
+            <li>Plotësoni formularin e kërkuar</li>
+            <li>Prisni konfirmimin nga stafi akademik</li>
+          </ol>
+        </div>
+      </div>
+      <div>
+        <h3>Orari i Punës</h3>
+        <ul class="working-hours">
+          <li>${lucideIcon('clock')} <span><strong>E Hënë - E Premte</strong> 08:00 - 16:00</span></li>
+          <li>${lucideIcon('clock')} <span><strong>E Shtunë</strong> 09:00 - 13:00</span></li>
+          <li>${lucideIcon('clock')} <span><strong>E Dielë</strong> Mbyllur</span></li>
+        </ul>
+      </div>
+    </div>`;
+}
+
+function initSubPages() {
+  const container = document.getElementById('subPageContent');
+  if (!container) return;
+  const params = new URLSearchParams(window.location.search);
+
+  if (currentPageName === 'faculties') {
+    const facultyId = params.get('id');
+    if (facultyId) renderFacultyDetails(container, facultyId);
+    else renderFacultyList(container);
+  } else if (currentPageName === 'eservices') {
+    const serviceId = params.get('service');
+    if (serviceId) renderEServiceDetails(container, serviceId);
+    else renderEServiceList(container);
+  }
 }
