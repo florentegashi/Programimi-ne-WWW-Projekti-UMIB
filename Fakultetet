@@ -1,146 +1,82 @@
-// Lista: fakultete.html | Detajet: fakultete.html?id=inxhinieri
-const IMG = (id) => `https://images.unsplash.com/${id}?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200`;
-
-const FACULTIES = {
-  inxhinieri: {
-    nameKey: 'faculties.engineering', descKey: 'faculties.engineering.desc', longKey: 'faculties.engineering.description',
-    image: IMG('photo-1581092160562-40aa08e78837'),
-    stats: { students: 850, staff: 45, research: 12 },
-    programs: [
-      ['program.engineering.electrical', 4, 'bachelor'], ['program.engineering.mechanical', 4, 'bachelor'],
-      ['program.engineering.computer', 4, 'bachelor'], ['program.engineering.civil', 4, 'bachelor'],
-      ['program.engineering.electronic', 2, 'master'], ['program.engineering.advanced', 2, 'master'],
-    ],
-  },
-  ekonomi: {
-    nameKey: 'faculties.economics', descKey: 'faculties.economics.desc', longKey: 'faculties.economics.description',
-    image: IMG('photo-1454165804606-c3d57bc86b40'),
-    stats: { students: 720, staff: 38, research: 8 },
-    programs: [
-      ['program.economics.economics', 3, 'bachelor'], ['program.economics.business', 3, 'bachelor'],
-      ['program.economics.finance', 3, 'bachelor'], ['program.economics.marketing', 3, 'bachelor'],
-      ['program.economics.mba', 2, 'master'],
-    ],
-  },
-  mjekesi: {
-    nameKey: 'faculties.medicine', descKey: 'faculties.medicine.desc', longKey: 'faculties.medicine.description',
-    image: IMG('photo-1576091160399-112ba8d25d1d'),
-    stats: { students: 650, staff: 52, research: 15 },
-    programs: [
-      ['program.medicine.general', 6, 'bachelor'], ['program.medicine.nursing', 3, 'bachelor'],
-      ['program.medicine.pharmacy', 5, 'bachelor'], ['program.medicine.specialties', '3-5', 'specializim'],
-    ],
-  },
-  juridik: {
-    nameKey: 'faculties.law', descKey: 'faculties.law.desc', longKey: 'faculties.law.description',
-    image: IMG('photo-1589829545856-d10d557cf95f'),
-    stats: { students: 580, staff: 32, research: 6 },
-    programs: [
-      ['program.law.law', 4, 'bachelor'], ['program.law.human', 2, 'master'], ['program.law.international', 2, 'master'],
-    ],
-  },
-  filologji: {
-    nameKey: 'faculties.philology', descKey: 'faculties.philology.desc', longKey: 'faculties.philology.description',
-    image: IMG('photo-1481627834876-b7833e8f5570'),
-    stats: { students: 420, staff: 28, research: 5 },
-    programs: [
-      ['program.philology.albanian', 3, 'bachelor'], ['program.philology.english', 3, 'bachelor'],
-      ['program.philology.german', 3, 'bachelor'], ['program.philology.literature', 2, 'master'],
-      ['program.philology.translation', 2, 'master'],
-    ],
-  },
-  shkenca: {
-    nameKey: 'faculties.naturalSciences', descKey: 'faculties.naturalSciences.desc', longKey: 'faculties.naturalSciences.description',
-    image: IMG('photo-1532094349884-543bc11b234d'),
-    stats: { students: 390, staff: 35, research: 10 },
-    programs: [
-      ['program.sciences.math', 3, 'bachelor'], ['program.sciences.physics', 3, 'bachelor'],
-      ['program.sciences.chemistry', 3, 'bachelor'], ['program.sciences.biology', 3, 'bachelor'],
-      ['program.sciences.environmental', 2, 'master'], ['program.sciences.applied-math', 2, 'master'],
-    ],
-  },
+// Përmbledhja: e-shebimet.html | Detajet: e-shebimet.html?service=smu
+const SERVICES = {
+  'programet-studimit': { key: 'eservices.studyPrograms', icon: '📄' },
+  smu: { key: 'eservices.smu', icon: '🖥️' },
+  fleteaplikacioni: { key: 'eservices.application', icon: '📤' },
+  fletepagesa: { key: 'eservices.payment', icon: '💳' },
+  diploma: { key: 'eservices.diploma', icon: '🎓' },
+  transfer: { key: 'eservices.transfer', icon: '👥' },
+  verifikimi: { key: 'eservices.verification', icon: '✅' },
+  punesimi: { key: 'eservices.employment', icon: '📋' },
+  plagjiature: { key: 'eservices.plagiarism', icon: '🔍' },
+  'e-biblioteka': { key: 'eservices.elibrary', icon: '📚' },
+  statistika: { key: 'eservices.statistics', icon: '📊' },
+  gazeta: { key: 'eservices.gazette', icon: '📰' },
 };
 
-function renderList(root) {
-  const cards = Object.entries(FACULTIES).map(([id, f]) => `
-    <a class="faculty-card" href="fakultete.html?id=${encodeURIComponent(id)}">
-      <div class="faculty-cover" style="background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.5)), url('${f.image}')">
-        <h3>${escapeHtml(t(f.nameKey))}</h3>
-      </div>
-      <div class="faculty-body">
-        <div>
-          <p>${escapeHtml(t(f.descKey))}</p>
-          <div class="meta">
-            <span>👥 ${f.stats.students} ${escapeHtml(t('faculties.students'))}</span>
-            <span>📚 ${f.programs.length} ${escapeHtml(t('faculties.programs'))}</span>
-          </div>
-        </div>
-        <span class="btn">${escapeHtml(t('faculties.viewDetails'))} →</span>
-      </div>
+function renderOverview(root) {
+  document.title = `${t('header.eServices')} – Universiteti "Isa Boletini"`;
+  const cards = Object.entries(SERVICES).map(([id, s]) => `
+    <a class="service-card" href="e-shebimet.html?service=${encodeURIComponent(id)}">
+      <div class="icon-badge">${s.icon}</div>
+      <h3>${escapeHtml(t(s.key))}</h3>
+      <p>${escapeHtml(t(s.key + '.desc'))}</p>
     </a>`).join('');
 
   root.innerHTML = `
-    <h1 class="page-title">${escapeHtml(t('faculties.title'))}</h1>
-    <p class="page-subtitle">${escapeHtml(t('faculties.subtitle'))}</p>
-    <div class="faculty-list">${cards}</div>`;
+    <h1 class="page-title">${escapeHtml(t('header.eServices'))}</h1>
+    <div class="service-grid">${cards}</div>`;
 }
 
-function renderDetail(root, id) {
-  const f = FACULTIES[id];
-  if (!f) {
+function renderService(root, id) {
+  const s = SERVICES[id];
+  if (!s) {
+    document.title = `${t('eservices.notFound')} – Universiteti "Isa Boletini"`;
     root.innerHTML = `
       <div class="notfound">
-        <h1>${escapeHtml(t('faculty.notFound'))}</h1>
-        <a class="btn btn-solid" href="fakultete.html">${escapeHtml(t('faculty.backToFaculties'))}</a>
+        <h1>${escapeHtml(t('eservices.notFound'))}</h1>
+        <a class="btn btn-solid" href="e-shebimet.html">${escapeHtml(t('header.eServices'))}</a>
       </div>`;
     return;
   }
 
-  const programs = f.programs.map(([key, years, level]) => `
-    <div class="program">
-      <div>
-        <h4>${escapeHtml(t(key))}</h4>
-        <small>🕒 ${years} ${escapeHtml(t('faculty.duration.years'))}</small>
-      </div>
-      <span class="chip">${escapeHtml(t('program.level.' + level))}</span>
-    </div>`).join('');
-
+  document.title = `${t(s.key)} – Universiteti "Isa Boletini"`;
   root.innerHTML = `
-    <a class="btn btn-back" href="fakultete.html">← ${escapeHtml(t('faculty.backToFaculties'))}</a>
-    <div class="hero" style="background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.6)), url('${f.image}')">
-      <h1>${escapeHtml(t(f.nameKey))}</h1>
+    <a class="btn btn-back" href="e-shebimet.html">← ${escapeHtml(t('header.eServices'))}</a>
+    <div class="service-banner">
+      <div class="icon-badge">${s.icon}</div>
+      <div>
+        <h1>${escapeHtml(t(s.key))}</h1>
+        <p>${escapeHtml(t(s.key + '.desc'))}</p>
+      </div>
     </div>
     <div class="layout">
-      <div>
-        <div class="card">
-          <h2>${escapeHtml(t('faculty.about'))}</h2>
-          <p>${escapeHtml(t(f.longKey))}</p>
-        </div>
-        <div class="card">
-          <h2>${escapeHtml(t('faculty.studyPrograms'))}</h2>
-          ${programs}
+      <div class="card">
+        <h2>${escapeHtml(t('eservices.information'))}</h2>
+        <p>${escapeHtml(t('eservices.inDevelopment'))}</p>
+        <div class="howto">
+          <h3>${escapeHtml(t('eservices.howToUse'))}</h3>
+          <ol>
+            <li>${escapeHtml(t('eservices.step1'))}</li>
+            <li>${escapeHtml(t('eservices.step2'))}</li>
+            <li>${escapeHtml(t('eservices.step3'))}</li>
+            <li>${escapeHtml(t('eservices.step4'))}</li>
+          </ol>
         </div>
       </div>
-      <aside>
-        <div class="card">
-          <h3>${escapeHtml(t('faculty.statistics'))}</h3>
-          <div class="stat"><span>👥 ${escapeHtml(t('faculties.students'))}</span><span>${f.stats.students}</span></div>
-          <div class="stat"><span>🎓 ${escapeHtml(t('faculty.academicStaff'))}</span><span>${f.stats.staff}</span></div>
-          <div class="stat"><span>🏆 ${escapeHtml(t('faculty.researchProjects'))}</span><span>${f.stats.research}</span></div>
-        </div>
-        <div class="card">
-          <h3>${escapeHtml(t('faculty.applyNow'))}</h3>
-          <p style="font-size:.9rem;line-height:1.5">${escapeHtml(t('faculty.applyText'))}</p>
-          <a class="btn btn-solid btn-block" href="e-sherbime.html?service=fleteaplikacioni">${escapeHtml(t('faculty.applyOnline'))}</a>
-        </div>
-      </aside>
+      <div class="card">
+        <h3>${escapeHtml(t('eservices.workingHours'))}</h3>
+        <div class="hours">🕒 <span><strong>${escapeHtml(t('eservices.monday'))}</strong> 08:00 - 16:00</span></div>
+        <div class="hours">🕒 <span><strong>${escapeHtml(t('eservices.saturday'))}</strong> 09:00 - 13:00</span></div>
+        <div class="hours">🕒 <span><strong>${escapeHtml(t('eservices.sunday'))}</strong> ${escapeHtml(t('eservices.closed'))}</span></div>
+      </div>
     </div>`;
 }
 
 function renderPage() {
   const root = document.getElementById('app');
-  const id = new URLSearchParams(location.search).get('id');
-  document.title = `${t('faculties.title')} – Universiteti "Isa Boletini"`;
-  if (id) renderDetail(root, id);
-  else renderList(root);
+  if (!root) return;
+  const id = new URLSearchParams(location.search).get('service');
+  if (id) renderService(root, id);
+  else renderOverview(root);
 }
