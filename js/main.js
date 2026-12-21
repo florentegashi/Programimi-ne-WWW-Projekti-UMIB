@@ -4,6 +4,8 @@
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initDarkMode();
+  initLanguageSwitcher();
   initSubPages();
   initToastNotifications();
   initComingSoonLinks();
@@ -23,10 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
   runPendingSearchResult();
 });
 
-/* Faqja aktuale: "home" (index.html), "about" (about.html),
+/* Faqja aktuale: "home" (index.html), "about" (about.html), "news" (njoftime.html),
    "faculties" (faculties.html) ose "eservices" (e-services.html) */
 const currentPageName = document.body.dataset.page || 'home';
-const pageFiles = { home: 'index.html', about: 'about.html', faculties: 'faculties.html', eservices: 'e-services.html' };
+const pageFiles = { home: 'index.html', about: 'about.html', news: 'njoftime.html', faculties: 'faculties.html', eservices: 'e-services.html' };
 
 /* ---------------------------------------------------------
    Toast: mesazh i shkurtër në fund të ekranit
@@ -137,6 +139,7 @@ function initNavigationDropdowns() {
    ose tregon që faqja është në zhvillim.
    --------------------------------------------------------- */
 const searchableItems = [
+  { label: 'Të gjitha njoftimet', category: 'Njoftime', url: 'njoftime.html' },
   { label: 'Njoftime të rëndësishme', category: 'Njoftime', targetId: 'announcements' },
   { label: 'Lajmet e fundit', category: 'Njoftime', targetId: 'latestNews' },
   { label: 'Njoftimet akademike', category: 'Njoftime', targetId: 'announcements' },
@@ -256,10 +259,19 @@ function escapeHtml(text) {
   }[character]));
 }
 
+/* Titulli dhe kategoria e rezultatit në gjuhën e zgjedhur (AL/EN) */
+function getSearchItemLabel(item) {
+  return translateText(item.label);
+}
+
+function getSearchItemCategory(item) {
+  return translateText(item.category);
+}
+
 /* Renditja: së pari titujt që fillojnë me fjalën e kërkuar,
    pastaj ata ku një fjalë fillon me të, në fund të tjerët */
 function getSearchRank(item, normalizedQuery) {
-  const normalizedLabel = normalizeText(item.label);
+  const normalizedLabel = normalizeText(getSearchItemLabel(item));
   if (normalizedLabel.startsWith(normalizedQuery)) return 0;
   if (normalizedLabel.split(/\s+/).some((word) => word.startsWith(normalizedQuery))) return 1;
   if (normalizedLabel.includes(normalizedQuery)) return 2;
@@ -305,8 +317,9 @@ function initHeaderSearch() {
     const normalizedQuery = normalizeText(query);
     visibleResults = searchableItems
       .filter((item) => isSearchItemAvailable(item) && (
-        normalizeText(item.label).includes(normalizedQuery) ||
-        normalizeText(item.category).includes(normalizedQuery)
+        normalizeText(getSearchItemLabel(item)).includes(normalizedQuery) ||
+        normalizeText(getSearchItemCategory(item)).includes(normalizedQuery) ||
+        normalizeText(item.label).includes(normalizedQuery)
       ))
       .sort((firstItem, secondItem) => getSearchRank(firstItem, normalizedQuery) - getSearchRank(secondItem, normalizedQuery));
     highlightedIndex = -1;
@@ -317,8 +330,8 @@ function initHeaderSearch() {
       suggestionsList.innerHTML = visibleResults.map((item, index) => `
         <li class="suggestion-item" role="option" data-result-index="${index}">
           ${searchIconSvg}
-          <span>${highlightMatch(item.label, query)}</span>
-          <span class="suggestion-category">${escapeHtml(item.category)}</span>
+          <span>${highlightMatch(getSearchItemLabel(item), query)}</span>
+          <span class="suggestion-category">${escapeHtml(getSearchItemCategory(item))}</span>
         </li>`).join('');
     }
 
@@ -334,7 +347,7 @@ function initHeaderSearch() {
   }
 
   function openSearchResult(item) {
-    searchInput.value = item.label;
+    searchInput.value = getSearchItemLabel(item);
     clearButton.hidden = false;
     hideSuggestions();
     searchInput.blur();
@@ -584,6 +597,8 @@ const newsArticles = {
   academicSchedule: {
     title: 'Orar i ri akademik për vitin 2026/2027',
     date: '3 Maj 2026',
+    isoDate: '2026-05-03',
+    category: 'academic',
     author: 'Administrata Akademike',
     image: 'https://images.unsplash.com/photo-1606761568499-6d2451b23c66?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
     content: [
@@ -596,6 +611,8 @@ const newsArticles = {
   scienceConference: {
     title: 'Konferenca ndërkombëtare e shkencës - aplikoni tani',
     date: '1 Maj 2026',
+    isoDate: '2026-05-01',
+    category: 'events',
     author: 'Departamenti i Kërkimit Shkencor',
     image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
     content: [
@@ -609,6 +626,8 @@ const newsArticles = {
   scholarships: {
     title: 'Thirrje për aplikime - Bursa për studentë të shkëlqyer',
     date: '8 Maj 2026',
+    isoDate: '2026-05-08',
+    category: 'scholarships',
     author: 'Zyra e Bursave',
     image: 'https://images.unsplash.com/photo-1648301033733-44554c74ec50?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
     content: [
@@ -622,6 +641,8 @@ const newsArticles = {
   registration: {
     title: 'Regjistrimi për semestrin e pranverës fillon më 1 Mars 2026',
     date: '10 Maj 2026',
+    isoDate: '2026-05-10',
+    category: 'academic',
     author: 'Administrata Akademike',
     image: 'https://images.unsplash.com/photo-1501503069356-3c6b82a17d89?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
     content: [
@@ -632,6 +653,8 @@ const newsArticles = {
   careerSeminar: {
     title: 'Seminari mbi karrierën - 15 Maj 2026',
     date: '5 Maj 2026',
+    isoDate: '2026-05-05',
+    category: 'events',
     author: 'Zyra për Karrierë',
     image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
     content: [
@@ -640,7 +663,42 @@ const newsArticles = {
       ['Përgatitjen e CV-së dhe letrës motivuese', 'Intervistat e punës', 'Praktikat profesionale dhe mundësitë e punësimit'],
       'Pjesëmarrja është falas. Ju mirëpresim!'
     ]
+  },
+  newSemesterRegistration: {
+    title: 'Regjistrimi për Semestrin e Ri',
+    date: '18 Maj 2026',
+    isoDate: '2026-05-18',
+    category: 'academic',
+    author: 'Administrata Akademike',
+    image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
+    content: [
+      'Regjistrimi për semestrin e ri do të fillojë më 1 Qershor 2026. Të gjithë studentët duhet të regjistrohen përmes platformës SMU.',
+      'Për regjistrim nevojiten:',
+      ['Kyçja në SMU me kredencialet e studentit', 'Zgjedhja e lëndëve për semestrin e ri', 'Pagesa e tarifës së semestrit'],
+      'Afati i fundit për regjistrim është 15 Qershor 2026.'
+    ]
+  },
+  examScheduleChange: {
+    title: 'Ndryshim në Orarin e Provimeve',
+    date: '17 Maj 2026',
+    isoDate: '2026-05-17',
+    category: 'exams',
+    author: 'Zyra e Provimeve',
+    image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1200',
+    content: [
+      'Provimi i Matematikës së Përparuar është zhvendosur nga data 25 Maj në datën 28 Maj 2026.',
+      'Provimi mbahet në të njëjtën sallë dhe në të njëjtën orë. Studentët që janë paraqitur për provim nuk kanë nevojë të paraqiten përsëri.'
+    ]
   }
+};
+
+/* Kategoritë e njoftimeve (filtrat në faqen njoftime.html) */
+const newsCategories = {
+  all: 'Të gjitha',
+  academic: 'Akademike',
+  exams: 'Provimet',
+  scholarships: 'Bursat',
+  events: 'Ngjarje'
 };
 
 function openNewsDetails(newsId) {
@@ -1447,12 +1505,78 @@ function renderEServiceDetails(container, serviceId) {
     </div>`;
 }
 
+/* ---------------------------------------------------------
+   Faqja "Njoftime" (njoftime.html)
+   Njoftimet merren nga objekti newsArticles, renditen sipas datës
+   (më i riu i pari) dhe filtrohen sipas kategorisë. Klikimi mbi një
+   njoftim hap detajet në dritaren (modal) e njëjtë si në ballinë.
+   --------------------------------------------------------- */
+function getNewsSummary(article) {
+  return article.content.find((block) => typeof block === 'string');
+}
+
+function renderNewsPage(container) {
+  const sortedNews = Object.entries(newsArticles)
+    .sort(([, firstArticle], [, secondArticle]) => secondArticle.isoDate.localeCompare(firstArticle.isoDate));
+
+  container.innerHTML = `
+    <div class="subpage-heading">
+      <h1>Njoftime</h1>
+      <p>Të gjitha njoftimet dhe lajmërimet e rëndësishme për studentët dhe stafin akademik.</p>
+    </div>
+    <div class="news-filters" role="group" aria-label="Filtro njoftimet sipas kategorisë">${Object.entries(newsCategories).map(([categoryId, categoryName]) => `
+      <button type="button" class="news-filter-button${categoryId === 'all' ? ' is-active' : ''}" data-news-filter="${categoryId}" aria-pressed="${categoryId === 'all'}">${escapeHtml(categoryName)}</button>`).join('')}
+    </div>
+    <p class="news-count" id="newsCount" aria-live="polite"></p>
+    <div class="news-grid news-page-grid">${sortedNews.map(([newsId, article]) => `
+      <article class="news-card" data-news-id="${newsId}" data-news-category="${article.category}" tabindex="0">
+        <img src="${article.image.replace('w=1200', 'w=600')}" alt="${escapeHtml(article.title)}" class="news-image" loading="lazy">
+        <div class="news-body">
+          <div class="news-meta">
+            <time class="news-date" datetime="${article.isoDate}">${escapeHtml(article.date)}</time>
+            <span class="news-category-badge">${escapeHtml(newsCategories[article.category])}</span>
+          </div>
+          <h4 class="news-title">${escapeHtml(article.title)}</h4>
+          <p class="news-summary">${escapeHtml(getNewsSummary(article))}</p>
+          <span class="read-more">Lexo më shumë →</span>
+        </div>
+      </article>`).join('')}
+    </div>
+    <p class="news-empty" id="newsEmpty" hidden>Nuk ka njoftime në këtë kategori.</p>`;
+
+  const filterButtons = container.querySelectorAll('[data-news-filter]');
+  const newsCards = container.querySelectorAll('.news-card');
+
+  function showNewsCategory(categoryId) {
+    let visibleCount = 0;
+    newsCards.forEach((card) => {
+      const isVisible = categoryId === 'all' || card.dataset.newsCategory === categoryId;
+      card.hidden = !isVisible;
+      if (isVisible) visibleCount += 1;
+    });
+    filterButtons.forEach((button) => {
+      const isActive = button.dataset.newsFilter === categoryId;
+      button.classList.toggle('is-active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+    document.getElementById('newsCount').textContent = visibleCount === 1 ? '1 njoftim' : `${visibleCount} njoftime`;
+    document.getElementById('newsEmpty').hidden = visibleCount > 0;
+  }
+
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => showNewsCategory(button.dataset.newsFilter));
+  });
+  showNewsCategory('all');
+}
+
 function initSubPages() {
   const container = document.getElementById('subPageContent');
   if (!container) return;
   const params = new URLSearchParams(window.location.search);
 
-  if (currentPageName === 'faculties') {
+  if (currentPageName === 'news') {
+    renderNewsPage(container);
+  } else if (currentPageName === 'faculties') {
     const facultyId = params.get('id');
     if (facultyId) renderFacultyDetails(container, facultyId);
     else renderFacultyList(container);
@@ -1461,4 +1585,224 @@ function initSubPages() {
     if (serviceId) renderEServiceDetails(container, serviceId);
     else renderEServiceList(container);
   }
+}
+
+/* ---------------------------------------------------------
+   Dark Mode: butoni me ikonën e hënës në header
+   Tema vendoset me atributin data-theme="dark" te <html>;
+   ngjyrat e errëta janë te css/style.css (seksioni "DARK MODE").
+   Zgjedhja ruhet në localStorage, që të mbetet edhe në faqet e tjera
+   dhe pas rifreskimit (skripti i vogël në <head> e lexon menjëherë).
+   --------------------------------------------------------- */
+const themeStorageKey = 'umibTheme';
+
+function isDarkModeActive() {
+  return document.documentElement.dataset.theme === 'dark';
+}
+
+function updateThemeToggleButton() {
+  const themeToggleButton = document.getElementById('themeToggle');
+  if (!themeToggleButton) return;
+  const darkModeActive = isDarkModeActive();
+  themeToggleButton.setAttribute('aria-pressed', String(darkModeActive));
+  themeToggleButton.setAttribute('aria-label', darkModeActive ? 'Kalo në Light Mode' : 'Kalo në Dark Mode');
+  themeToggleButton.setAttribute('title', darkModeActive ? 'Light Mode' : 'Dark Mode');
+}
+
+function setDarkMode(enableDarkMode) {
+  if (enableDarkMode) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  try {
+    localStorage.setItem(themeStorageKey, enableDarkMode ? 'dark' : 'light');
+  } catch (error) {
+    // Nëse shfletuesi nuk lejon localStorage, tema ndryshon vetëm për këtë faqe
+  }
+  updateThemeToggleButton();
+}
+
+function initDarkMode() {
+  const themeToggleButton = document.getElementById('themeToggle');
+  if (!themeToggleButton) return;
+  updateThemeToggleButton();
+  themeToggleButton.addEventListener('click', () => setDarkMode(!isDarkModeActive()));
+}
+
+/* ---------------------------------------------------------
+   Gjuha (AL / EN): butoni "AL" në header
+   Tekstet e faqes janë shkruar në shqip. Kur zgjidhet anglishtja,
+   çdo tekst kërkohet në fjalorin englishTranslations (js/translations.js)
+   dhe zëvendësohet me përkthimin. Teksti origjinal ruhet, që kthimi
+   në shqip të jetë i saktë. MutationObserver përkthen edhe tekstet që
+   JavaScript i shton më vonë (njoftimet, mesazhet, fakultetet etj.).
+   --------------------------------------------------------- */
+const languageStorageKey = 'umibLanguage';
+const supportedLanguages = ['sq', 'en'];
+const translatableAttributes = ['placeholder', 'aria-label', 'title', 'alt'];
+const savedTextTranslations = new WeakMap();
+const savedAttributeTranslations = new WeakMap();
+let currentLanguage = 'sq';
+let originalDocumentTitle = '';
+
+function getSavedLanguage() {
+  try {
+    const savedLanguage = localStorage.getItem(languageStorageKey);
+    return supportedLanguages.includes(savedLanguage) ? savedLanguage : 'sq';
+  } catch (error) {
+    return 'sq';
+  }
+}
+
+/* Kthen përkthimin anglisht të një teksti shqip (nëse gjuha është EN) */
+function translateText(text) {
+  if (currentLanguage !== 'en' || !text) return text;
+  const cleanText = text.replace(/\s+/g, ' ').trim();
+  if (!cleanText) return text;
+
+  let translatedText = englishTranslations[cleanText];
+  if (!translatedText) {
+    const matchingPattern = englishTranslationPatterns.find(([pattern]) => pattern.test(cleanText));
+    if (matchingPattern) translatedText = cleanText.replace(matchingPattern[0], matchingPattern[1]);
+  }
+  if (!translatedText) return text;
+
+  // Ruajmë hapësirat para dhe pas tekstit, që të mos prishet pamja
+  const leadingSpace = text.match(/^\s*/)[0];
+  const trailingSpace = text.match(/\s*$/)[0];
+  return leadingSpace + translatedText + trailingSpace;
+}
+
+function translateTextNode(textNode) {
+  const saved = savedTextTranslations.get(textNode);
+  const originalText = saved && textNode.nodeValue === saved.translated ? saved.original : textNode.nodeValue;
+  const translatedText = translateText(originalText);
+  if (textNode.nodeValue !== translatedText) textNode.nodeValue = translatedText;
+  if (translatedText !== originalText) savedTextTranslations.set(textNode, { original: originalText, translated: translatedText });
+  else savedTextTranslations.delete(textNode);
+}
+
+function translateAttribute(element, attributeName) {
+  const currentValue = element.getAttribute(attributeName);
+  if (currentValue === null) return;
+  const savedAttributes = savedAttributeTranslations.get(element) || {};
+  const saved = savedAttributes[attributeName];
+  const originalValue = saved && currentValue === saved.translated ? saved.original : currentValue;
+  const translatedValue = translateText(originalValue);
+  if (currentValue !== translatedValue) element.setAttribute(attributeName, translatedValue);
+  savedAttributes[attributeName] = { original: originalValue, translated: translatedValue };
+  savedAttributeTranslations.set(element, savedAttributes);
+}
+
+function shouldSkipTranslation(node) {
+  const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+  return !element || Boolean(element.closest('script, style, [data-no-translate]'));
+}
+
+/* Përkthen një element bashkë me gjithçka që ka brenda */
+function translateNode(node) {
+  if (shouldSkipTranslation(node)) return;
+  if (node.nodeType === Node.TEXT_NODE) {
+    translateTextNode(node);
+    return;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+  const textWalker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  while (textWalker.nextNode()) {
+    if (!shouldSkipTranslation(textWalker.currentNode)) translateTextNode(textWalker.currentNode);
+  }
+  [node, ...node.querySelectorAll('*')].forEach((element) => {
+    if (element.closest('[data-no-translate]')) return;
+    translatableAttributes.forEach((attributeName) => {
+      if (element.hasAttribute(attributeName)) translateAttribute(element, attributeName);
+    });
+  });
+}
+
+function applyLanguage(language) {
+  currentLanguage = language;
+  document.documentElement.lang = language;
+  translateNode(document.body);
+  document.title = translateText(originalDocumentTitle);
+
+  document.getElementById('languageCurrent').textContent = language === 'en' ? 'EN' : 'AL';
+  document.querySelectorAll('.language-option').forEach((option) => {
+    const isSelected = option.dataset.language === language;
+    option.classList.toggle('is-selected', isSelected);
+    option.setAttribute('aria-pressed', String(isSelected));
+  });
+}
+
+function initLanguageSwitcher() {
+  const languageSwitcher = document.getElementById('languageSwitcher');
+  if (!languageSwitcher) return;
+  const languageButton = document.getElementById('languageButton');
+  const languageMenu = document.getElementById('languageMenu');
+
+  function closeLanguageMenu() {
+    languageMenu.hidden = true;
+    languageButton.setAttribute('aria-expanded', 'false');
+  }
+
+  languageButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const isOpen = languageMenu.hidden;
+    languageMenu.hidden = !isOpen;
+    languageButton.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  languageMenu.addEventListener('click', (event) => {
+    const option = event.target.closest('.language-option');
+    if (!option) return;
+    const selectedLanguage = option.dataset.language;
+    try {
+      localStorage.setItem(languageStorageKey, selectedLanguage);
+    } catch (error) {
+      // Pa localStorage gjuha ndryshon vetëm për këtë faqe
+    }
+    applyLanguage(selectedLanguage);
+    closeLanguageMenu();
+    languageButton.focus();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!languageSwitcher.contains(event.target)) closeLanguageMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !languageMenu.hidden) {
+      closeLanguageMenu();
+      languageButton.focus();
+    }
+  });
+
+  // Tekstet që shtohen ose ndryshohen më vonë nga JavaScript përkthehen automatikisht
+  const pageTranslationObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === 'characterData') {
+        if (!shouldSkipTranslation(mutation.target)) translateTextNode(mutation.target);
+      } else if (mutation.type === 'attributes') {
+        if (!shouldSkipTranslation(mutation.target)) translateAttribute(mutation.target, mutation.attributeName);
+      } else {
+        mutation.addedNodes.forEach(translateNode);
+      }
+    });
+  });
+  pageTranslationObserver.observe(document.body, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: translatableAttributes
+  });
+
+  // Titulli i skedës ndryshon nga JavaScript te nënfaqet, prandaj e ruajmë pak më vonë
+  originalDocumentTitle = document.title;
+  const titleObserver = new MutationObserver(() => {
+    if (document.title !== translateText(originalDocumentTitle)) {
+      originalDocumentTitle = document.title;
+      document.title = translateText(originalDocumentTitle);
+    }
+  });
+  titleObserver.observe(document.querySelector('title'), { childList: true });
+
+  applyLanguage(getSavedLanguage());
 }

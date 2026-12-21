@@ -7,6 +7,8 @@
   <title>Rreth Nesh | Universiteti "Isa Boletini" Mitrovicë</title>
   <link rel="icon" type="image/png" href="assets/images/logo-umib.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Dark Mode: tema e ruajtur vendoset para se të shfaqet faqja, që të mos ndriçojë për një moment -->
+  <script>try { if (localStorage.getItem('umibTheme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (error) {}</script>
 </head>
 <body data-page="about">
 
@@ -32,8 +34,14 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="icon-button theme-toggle" aria-label="Ndrysho temën (dark mode)" title="Dark mode"><svg class="icon icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></button>
-          <button type="button" class="language-button" aria-label="Zgjidh gjuhën">AL <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button type="button" class="icon-button theme-toggle" id="themeToggle" aria-label="Kalo në Dark Mode" title="Dark Mode" aria-pressed="false"><svg class="icon icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><svg class="icon icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button>
+          <div class="language-switcher" id="languageSwitcher">
+            <button type="button" class="language-button" id="languageButton" aria-label="Zgjidh gjuhën" aria-haspopup="true" aria-expanded="false" aria-controls="languageMenu"><span class="language-current" id="languageCurrent">AL</span> <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+            <ul class="language-menu" id="languageMenu" hidden>
+              <li><button type="button" class="language-option" data-language="sq" lang="sq">Shqip <span class="language-code">AL</span></button></li>
+              <li><button type="button" class="language-option" data-language="en" lang="en">English <span class="language-code">EN</span></button></li>
+            </ul>
+          </div>
         </div>
 
         <button type="button" class="icon-button menu-toggle" id="menuToggle" aria-label="Hap menunë" aria-expanded="false" aria-controls="mainNav"><svg class="icon icon-menu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
@@ -42,7 +50,7 @@
       <nav class="main-nav" id="mainNav" aria-label="Navigimi kryesor">
         <ul class="nav-list">
           <li><a href="index.html" class="nav-link">BALLINA</a></li>
-          <li><a href="index.html#announcements" class="nav-link">NJOFTIME</a></li>
+          <li><a href="njoftime.html" class="nav-link">NJOFTIME</a></li>
           <li class="nav-item-dropdown">
             <button type="button" class="nav-link dropdown-toggle" aria-expanded="false">FAKULTETET <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
             <ul class="dropdown-menu">
@@ -373,6 +381,7 @@
   <!-- Njoftim i vogël (toast) -->
   <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon icon-info" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span id="toastMessage"></span></div>
 
+  <script src="js/translations.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

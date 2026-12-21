@@ -33,4 +33,4 @@ Fotot e slider-it/lajmeve dhe harta ngarkohen nga interneti.
 - Butoni "Kyçu": forma me validim dhe "Më mbaj në mend"; pas kyçjes header-i tregon emrin e përdoruesit me menunë "Dil nga llogaria"
 - Footer: rrjetet sociale, telefoni, email-i (edhe kopjimi), harta, viti aktual, kthimi lart
 
-Butonat Dark mode dhe Gjuha (AL) janë vetëm vizualë. Lidhjet drejt faqeve që ende nuk ekzistojnë tregojnë mesazhin "në zhvillim".
+Butoni Dark Mode (hëna) ndërron temën e errët/të çelët në të gjitha faqet; butoni AL ndërron gjuhën shqip/anglisht (përkthimet janë te `js/translations.js`). Faqja `njoftime.html` shfaq njoftimet me tituj, përshkrime, data dhe filtër sipas kategorisë (NJOFTIME në menunë kryesore). Lidhjet drejt faqeve që ende nuk ekzistojnë tregojnë mesazhin "në zhvillim".

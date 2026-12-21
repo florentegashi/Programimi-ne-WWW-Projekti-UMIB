@@ -171,8 +171,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .suggestion-category { margin-left: auto; font-size: 12px; color: var(--color-text-muted); }
 .suggestion-empty { padding: 12px 16px; font-size: 14px; color: var(--color-text-muted); }
 
-/* --- Dark mode & gjuha (vetëm pamje) --- */
+/* --- Dark mode & gjuha --- */
 .header-actions { display: flex; align-items: center; gap: 12px; }
+
+/* Ikona e hënës në Light Mode, ikona e diellit në Dark Mode */
+.theme-toggle .icon-sun { display: none; }
 
 .language-button {
   display: inline-flex; align-items: center; gap: 6px;
@@ -182,7 +185,27 @@ ul { list-style: none; margin: 0; padding: 0; }
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 .language-button:hover { background-color: var(--color-page-bg); border-color: var(--color-primary); }
-.language-button .icon { width: 16px; height: 16px; }
+.language-button .icon { width: 16px; height: 16px; transition: transform var(--transition-fast); }
+.language-button[aria-expanded="true"] .icon { transform: rotate(180deg); }
+
+/* Menuja e gjuhëve hapet poshtë butonit "AL", pa lëvizur elementet e tjera */
+.language-switcher { position: relative; }
+.language-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 210;
+  min-width: 170px; padding: 6px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-small);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.language-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 8px 12px; border: none; border-radius: 6px;
+  background: none; color: var(--color-text); font-size: 14px; text-align: left;
+}
+.language-option:hover { background-color: var(--color-primary-soft); color: var(--color-primary); }
+.language-option.is-selected { color: var(--color-primary); font-weight: 600; }
+.language-option.is-selected::after { content: "✓"; margin-left: auto; }
+.language-code { font-size: 12px; color: var(--color-text-muted); }
 
 .menu-toggle { display: none; border: none; }
 
@@ -443,6 +466,26 @@ ul { list-style: none; margin: 0; padding: 0; }
 .news-title { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
 .news-summary { flex: 1; font-size: 14px; color: var(--color-text-muted); }
 .news-body .read-more { margin-top: 12px; }
+
+/* --- Faqja Njoftime (njoftime.html) --- */
+.news-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.news-filter-button {
+  padding: 8px 18px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+  background-color: var(--color-surface); color: var(--color-text); font-size: 14px;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+.news-filter-button:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.news-filter-button.is-active { background-color: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.news-count { margin-bottom: 20px; font-size: 14px; color: var(--color-text-muted); }
+.news-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.news-meta .news-date { margin-bottom: 0; }
+.news-category-badge {
+  padding: 2px 10px; border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft); color: var(--color-primary);
+  font-size: 12px; font-weight: 600;
+}
+.news-empty { padding: 32px 0; text-align: center; color: var(--color-text-muted); }
 
 /* =========================================================
    RRETH NESH
@@ -931,4 +974,86 @@ ul { list-style: none; margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* =========================================================
+   DARK MODE
+   Aktivizohet me data-theme="dark" te <html> (butoni me hënën).
+   Ndryshohen vetëm ngjyrat; madhësitë dhe pozicionet mbeten të njëjta.
+   ========================================================= */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #8eaadb;
+  --color-primary-dark: #2f4366;
+  --color-primary-hover: #4d6896;
+  --color-primary-soft: #26314a;
+  --color-primary-fill: #435f8e;
+  --color-border: #3b4354;
+  --color-border-soft: #2d3442;
+  --color-page-bg: #12151b;
+  --color-surface: #1c2029;
+  --color-surface-soft: #222734;
+  --color-text: #e3e6ed;
+  --color-text-strong: #f3f5f9;
+  --color-text-muted: #a9b0bf;
+  --color-text-soft: #9aa6b8;
+  --color-danger: #ff6b81;
+  --color-success: #4cc38a;
+
+  --gradient-primary: linear-gradient(135deg, #4a6593 0%, #2b3d5e 100%);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.55);
+  --shadow-panel: 0 4px 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] body { transition: background-color var(--transition-fast), color var(--transition-fast); }
+
+html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+/* Sipërfaqet me ngjyrë të plotë (butonat, footer-i, kokat) marrin një blu më të errët */
+html[data-theme="dark"] .button-primary,
+html[data-theme="dark"] .announcements-header,
+html[data-theme="dark"] .back-to-top-floating,
+html[data-theme="dark"] .favorite-faculties-count,
+html[data-theme="dark"] .program-level,
+html[data-theme="dark"] .service-icon,
+html[data-theme="dark"] .service-hero,
+html[data-theme="dark"] .news-filter-button.is-active { background-color: var(--color-primary-fill); }
+html[data-theme="dark"] .news-filter-button.is-active { border-color: var(--color-primary-fill); }
+html[data-theme="dark"] .button-primary:hover,
+html[data-theme="dark"] .back-to-top-floating:hover { background-color: var(--color-primary-hover); }
+html[data-theme="dark"] .site-footer { background-color: #182030; border-top: 1px solid var(--color-border); }
+
+/* Ngjyrat fikse të Light Mode që zëvendësohen */
+html[data-theme="dark"] .search-icon,
+html[data-theme="dark"] .suggestion-item .icon { color: var(--color-text-muted); }
+html[data-theme="dark"] .suggestion-item { color: var(--color-text); border-bottom-color: var(--color-border-soft); }
+html[data-theme="dark"] .suggestion-item:hover,
+html[data-theme="dark"] .suggestion-item.is-highlighted,
+html[data-theme="dark"] .announcement-item:hover,
+html[data-theme="dark"] .program-row:hover { background-color: var(--color-surface-soft); }
+html[data-theme="dark"] .dropdown-link-main,
+html[data-theme="dark"] .account-dropdown-info { border-bottom-color: var(--color-border); }
+html[data-theme="dark"] .program-row { border-color: var(--color-border); }
+html[data-theme="dark"] .program-years { color: var(--color-text-muted); }
+html[data-theme="dark"] .stat-box,
+html[data-theme="dark"] .service-steps-box { background-color: var(--color-surface-soft); }
+html[data-theme="dark"] .info-section { background: linear-gradient(180deg, #161a22 0%, #1a2030 100%); }
+html[data-theme="dark"] .info-dot { background-color: #465069; }
+html[data-theme="dark"] .info-dot.is-active { background-color: var(--color-primary); }
+html[data-theme="dark"] .sign-out-button:hover,
+html[data-theme="dark"] .office-status.is-closed,
+html[data-theme="dark"] .form-success.is-error { background-color: rgba(255, 107, 129, 0.14); }
+html[data-theme="dark"] .office-status.is-open,
+html[data-theme="dark"] .form-success { background-color: rgba(76, 195, 138, 0.14); }
+html[data-theme="dark"] .subpage-back:hover { background: rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] .faculty-card:hover .button-outline { background: rgba(142, 170, 219, 0.1); }
+html[data-theme="dark"] .favorite-remove-button:hover { color: var(--color-danger); }
+html[data-theme="dark"] .toast { background-color: #2b3242; border: 1px solid var(--color-border); }
+html[data-theme="dark"] .modal-backdrop { background-color: rgba(0, 0, 0, 0.65); }
+html[data-theme="dark"] .footer-map iframe { filter: brightness(0.85); }
+
+@media (max-width: 768px) {
+  html[data-theme="dark"] .main-nav { border-top-color: var(--color-border); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45); }
 }
