@@ -215,7 +215,7 @@
                 <label for="contactName" class="form-label">Emri dhe mbiemri *</label>
                 <div class="input-with-icon">
                   <svg class="icon icon-user" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                  <input type="text" id="contactName" name="name" class="form-input" placeholder="Shkruani emrin tuaj" autocomplete="name">
+                  <input type="text" id="contactName" name="name" class="form-input" placeholder="Shkruani emrin dhe mbiemrin" autocomplete="name" required aria-required="true">
                 </div>
                 <p class="form-error" id="contactNameError"></p>
               </div>
@@ -223,7 +223,7 @@
                 <label for="contactEmail" class="form-label">Email *</label>
                 <div class="input-with-icon">
                   <svg class="icon icon-mail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg>
-                  <input type="email" id="contactEmail" name="email" class="form-input" placeholder="shembull@email.com" autocomplete="email">
+                  <input type="email" id="contactEmail" name="email" class="form-input" placeholder="shembull@email.com" autocomplete="email" required aria-required="true">
                 </div>
                 <p class="form-error" id="contactEmailError"></p>
               </div>
@@ -242,7 +242,7 @@
                 <label for="contactSubject" class="form-label">Tema *</label>
                 <div class="input-with-icon">
                   <svg class="icon icon-tag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
-                  <select id="contactSubject" name="subject" class="form-input contact-select">
+                  <select id="contactSubject" name="subject" class="form-input contact-select" required aria-required="true">
                     <option value="">Zgjidhni temën</option>
                     <option value="Pyetje të përgjithshme">Pyetje të përgjithshme</option>
                     <option value="Regjistrimi dhe pranimi">Regjistrimi dhe pranimi</option>

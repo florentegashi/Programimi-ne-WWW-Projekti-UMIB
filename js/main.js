@@ -931,8 +931,9 @@ function initContactForm() {
       input: nameInput,
       errorElement: document.getElementById('contactNameError'),
       validate: (value) => {
-        if (!value) return 'Ju lutemi shkruani emrin tuaj.';
+        if (!value) return 'Ju lutemi shkruani emrin dhe mbiemrin.';
         if (value.length < 3) return 'Emri duhet të ketë të paktën 3 shkronja.';
+        if (value.split(/\s+/).length < 2) return 'Shkruani edhe mbiemrin, p.sh. Arta Krasniqi.';
         return '';
       }
     },
@@ -940,7 +941,7 @@ function initContactForm() {
       input: emailInput,
       errorElement: document.getElementById('contactEmailError'),
       validate: (value) => {
-        if (!value) return 'Ju lutemi shkruani email-in.';
+        if (!value) return 'Ju lutemi shkruani email-in, kjo fushë është e detyrueshme.';
         if (!emailPattern.test(value)) return 'Shkruani një email të vlefshëm, p.sh. emri@email.com.';
         return '';
       }
@@ -953,7 +954,7 @@ function initContactForm() {
     {
       input: subjectSelect,
       errorElement: document.getElementById('contactSubjectError'),
-      validate: (value) => (value ? '' : 'Ju lutemi zgjidhni temën e mesazhit.')
+      validate: (value) => (value ? '' : 'Ju lutemi zgjidhni temën e mesazhit, kjo fushë është e detyrueshme.')
     },
     {
       input: messageTextarea,
@@ -1162,7 +1163,9 @@ const lucideIcons = {
   'clock': '<circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />',
   'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />',
   'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
-  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />'
+  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
+  'star': '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />',
+  'x': '<path d="M18 6 6 18" /><path d="m6 6 12 12" />'
 };
 
 function lucideIcon(name, extraClass = '') {
@@ -1198,30 +1201,139 @@ function renderNotFound(container, message, backHref, backLabel, tabTitle) {
     </div>`;
 }
 
+/* ---------------------------------------------------------
+   Fakultetet e preferuara (favoritet)
+   ID-të e fakulteteve të preferuara ruhen në localStorage,
+   që të mbeten edhe pasi faqja rifreskohet.
+   --------------------------------------------------------- */
+const favoriteFacultiesKey = 'umibFavoriteFaculties';
+
+function getFavoriteFacultyIds() {
+  try {
+    const savedIds = JSON.parse(localStorage.getItem(favoriteFacultiesKey) || '[]');
+    // Mbajmë vetëm ID-të që ekzistojnë ende te objekti faculties
+    return Array.isArray(savedIds) ? savedIds.filter((facultyId) => faculties[facultyId]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function isFavoriteFaculty(facultyId) {
+  return getFavoriteFacultyIds().includes(facultyId);
+}
+
+/* Shton fakultetin te favoritet nëse nuk është, ose e heq nëse është; kthen gjendjen e re */
+function toggleFavoriteFaculty(facultyId) {
+  const favoriteIds = getFavoriteFacultyIds();
+  const isNowFavorite = !favoriteIds.includes(facultyId);
+  const updatedIds = isNowFavorite ? [...favoriteIds, facultyId] : favoriteIds.filter((savedId) => savedId !== facultyId);
+  localStorage.setItem(favoriteFacultiesKey, JSON.stringify(updatedIds));
+  return isNowFavorite;
+}
+
+/* HTML-ja e butonit me yll (përdoret te lista dhe te detajet e fakultetit) */
+function favoriteButtonHtml(facultyId, extraClass = '') {
+  const isFavorite = isFavoriteFaculty(facultyId);
+  const buttonLabel = isFavorite ? 'Hiqe nga favoritet' : 'Shto te favoritet';
+  return `<button type="button" class="favorite-button ${extraClass} ${isFavorite ? 'is-favorite' : ''}" data-favorite-faculty="${facultyId}" aria-pressed="${isFavorite}" aria-label="${buttonLabel}" title="${buttonLabel}">${lucideIcon('star')}</button>`;
+}
+
+/* Përditëson pamjen e të gjithë butonave me yll të një fakulteti */
+function updateFavoriteButtons(facultyId) {
+  const isFavorite = isFavoriteFaculty(facultyId);
+  const buttonLabel = isFavorite ? 'Hiqe nga favoritet' : 'Shto te favoritet';
+  document.querySelectorAll(`[data-favorite-faculty="${facultyId}"]`).forEach((favoriteButton) => {
+    favoriteButton.classList.toggle('is-favorite', isFavorite);
+    favoriteButton.setAttribute('aria-pressed', String(isFavorite));
+    favoriteButton.setAttribute('aria-label', buttonLabel);
+    favoriteButton.title = buttonLabel;
+  });
+}
+
+/* Mbush panelin "Fakultetet e preferuara" dhe numrin te butoni */
+function renderFavoriteFacultiesPanel() {
+  const favoritesList = document.getElementById('favoriteFacultiesList');
+  const favoritesCount = document.getElementById('favoriteFacultiesCount');
+  if (!favoritesList || !favoritesCount) return;
+
+  const favoriteIds = getFavoriteFacultyIds();
+  favoritesCount.textContent = favoriteIds.length;
+
+  if (favoriteIds.length === 0) {
+    favoritesList.innerHTML = '<li class="favorite-faculties-empty">Nuk keni ende fakultete të preferuara. Klikoni yllin te një fakultet për ta shtuar këtu.</li>';
+    return;
+  }
+
+  favoritesList.innerHTML = favoriteIds.map((facultyId) => `
+    <li class="favorite-faculty-item">
+      <a href="faculties.html?id=${encodeURIComponent(facultyId)}">${lucideIcon('star')} ${escapeHtml(faculties[facultyId].name)}</a>
+      <button type="button" class="favorite-remove-button" data-remove-favorite="${facultyId}" aria-label="Hiqe ${escapeHtml(faculties[facultyId].name)} nga favoritet" title="Hiqe nga favoritet">${lucideIcon('x')}</button>
+    </li>`).join('');
+}
+
+/* Një klikim te ylli ose te butoni "x" i panelit ndryshon favoritet */
+function initFavoriteFaculties(container) {
+  const favoritesToggle = document.getElementById('favoriteFacultiesToggle');
+  const favoritesPanel = document.getElementById('favoriteFacultiesPanel');
+
+  if (favoritesToggle && favoritesPanel) {
+    favoritesToggle.addEventListener('click', () => {
+      const isPanelOpen = favoritesPanel.hidden;
+      favoritesPanel.hidden = !isPanelOpen;
+      favoritesToggle.setAttribute('aria-expanded', String(isPanelOpen));
+    });
+  }
+
+  container.addEventListener('click', (event) => {
+    const favoriteButton = event.target.closest('[data-favorite-faculty]');
+    const removeButton = event.target.closest('[data-remove-favorite]');
+    if (!favoriteButton && !removeButton) return;
+
+    const facultyId = favoriteButton ? favoriteButton.dataset.favoriteFaculty : removeButton.dataset.removeFavorite;
+    const isNowFavorite = toggleFavoriteFaculty(facultyId);
+    updateFavoriteButtons(facultyId);
+    renderFavoriteFacultiesPanel();
+    showToast(isNowFavorite ? `${faculties[facultyId].name} u shtua te favoritet.` : `${faculties[facultyId].name} u hoq nga favoritet.`);
+  });
+
+  renderFavoriteFacultiesPanel();
+}
+
 function renderFacultyList(container) {
   setTabTitle('Faculties');
   container.innerHTML = `
-    <div class="subpage-heading">
-      <h1>Fakultetet</h1>
-      <p>Zbulo programet studimore dhe mundësitë që ofrojnë fakultetet tona.</p>
+    <div class="subpage-heading faculty-list-heading">
+      <div>
+        <h1>Fakultetet</h1>
+        <p>Zbulo programet studimore dhe mundësitë që ofrojnë fakultetet tona.</p>
+      </div>
+      <button type="button" class="favorite-faculties-toggle" id="favoriteFacultiesToggle" aria-expanded="false" aria-controls="favoriteFacultiesPanel">${lucideIcon('star')} Favoritet <span class="favorite-faculties-count" id="favoriteFacultiesCount">0</span></button>
+    </div>
+    <div class="subpage-card favorite-faculties-panel" id="favoriteFacultiesPanel" hidden>
+      <h3>Fakultetet e preferuara</h3>
+      <ul class="favorite-faculties-list" id="favoriteFacultiesList"></ul>
     </div>
     <div class="faculty-list">${Object.entries(faculties).map(([facultyId, faculty]) => `
-      <a class="faculty-card" href="faculties.html?id=${encodeURIComponent(facultyId)}">
-        <div class="faculty-card-cover" style="background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.5)), url('${faculty.image}')">
-          <h3>${escapeHtml(faculty.name)}</h3>
-        </div>
-        <div class="faculty-card-body">
-          <div>
-            <p>${escapeHtml(faculty.shortDescription)}</p>
-            <div class="faculty-card-meta">
-              <span>${lucideIcon('users')} ${faculty.stats.students} studentë</span>
-              <span>${lucideIcon('book-open')} ${faculty.programs.length} programe</span>
-            </div>
+      <div class="faculty-card-item">
+        <a class="faculty-card" href="faculties.html?id=${encodeURIComponent(facultyId)}">
+          <div class="faculty-card-cover" style="background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.5)), url('${faculty.image}')">
+            <h3>${escapeHtml(faculty.name)}</h3>
           </div>
-          <span class="button-outline">Shiko detajet ${lucideIcon('arrow-right')}</span>
-        </div>
-      </a>`).join('')}
+          <div class="faculty-card-body">
+            <div>
+              <p>${escapeHtml(faculty.shortDescription)}</p>
+              <div class="faculty-card-meta">
+                <span>${lucideIcon('users')} ${faculty.stats.students} studentë</span>
+                <span>${lucideIcon('book-open')} ${faculty.programs.length} programe</span>
+              </div>
+            </div>
+            <span class="button-outline">Shiko detajet ${lucideIcon('arrow-right')}</span>
+          </div>
+        </a>
+        ${favoriteButtonHtml(facultyId, 'faculty-card-favorite')}
+      </div>`).join('')}
     </div>`;
+  initFavoriteFaculties(container);
 }
 
 function renderFacultyDetails(container, facultyId) {
@@ -1245,6 +1357,7 @@ function renderFacultyDetails(container, facultyId) {
     <a class="subpage-back" href="faculties.html">${lucideIcon('arrow-left')} Kthehu te Fakultetet</a>
     <div class="faculty-hero" style="background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.6)), url('${faculty.image}')">
       <h1>${escapeHtml(faculty.name)}</h1>
+      ${favoriteButtonHtml(facultyId, 'faculty-hero-favorite')}
     </div>
     <div class="subpage-layout">
       <div>
@@ -1273,6 +1386,7 @@ function renderFacultyDetails(container, facultyId) {
         </div>
       </aside>
     </div>`;
+  initFavoriteFaculties(container);
 }
 
 function renderEServiceList(container) {
