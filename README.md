@@ -7,8 +7,10 @@ Ballina e Universitetit "Isa Boletini" Mitrovicë, e ndërtuar vetëm me **HTML,
 ```
 index.html              Faqja kryesore (ballina)
 about.html              Faqja "Rreth Nesh" me pjesën "Na Kontaktoni"
+faculties.html          Fakultetet (lista dhe detajet: faculties.html?id=...)
+e-services.html         E-Shërbimet (lista dhe detajet: e-services.html?service=...)
 css/style.css           Të gjitha stilet, me variabla CSS në :root
-js/main.js              Logjika: kërkimi, slider-i, tabs, modalet, footer-i
+js/main.js              Logjika: kërkimi, slider-i, tabs, modalet, footer-i, faqet Fakultetet dhe E-Shërbime
 assets/images/          Logoja e universitetit
 ```
 
