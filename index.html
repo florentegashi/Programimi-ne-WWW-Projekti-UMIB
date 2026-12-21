@@ -7,6 +7,8 @@
   <title>Ballina | Universiteti "Isa Boletini" Mitrovicë</title>
   <link rel="icon" type="image/png" href="assets/images/logo-umib.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Dark Mode: tema e ruajtur vendoset para se të shfaqet faqja, që të mos ndriçojë për një moment -->
+  <script>try { if (localStorage.getItem('umibTheme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (error) {}</script>
 </head>
 <body data-page="home">
 
@@ -32,8 +34,14 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="icon-button theme-toggle" aria-label="Ndrysho temën (dark mode)" title="Dark mode"><svg class="icon icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></button>
-          <button type="button" class="language-button" aria-label="Zgjidh gjuhën">AL <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button type="button" class="icon-button theme-toggle" id="themeToggle" aria-label="Kalo në Dark Mode" title="Dark Mode" aria-pressed="false"><svg class="icon icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><svg class="icon icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button>
+          <div class="language-switcher" id="languageSwitcher">
+            <button type="button" class="language-button" id="languageButton" aria-label="Zgjidh gjuhën" aria-haspopup="true" aria-expanded="false" aria-controls="languageMenu"><span class="language-current" id="languageCurrent">AL</span> <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+            <ul class="language-menu" id="languageMenu" hidden>
+              <li><button type="button" class="language-option" data-language="sq" lang="sq">Shqip <span class="language-code">AL</span></button></li>
+              <li><button type="button" class="language-option" data-language="en" lang="en">English <span class="language-code">EN</span></button></li>
+            </ul>
+          </div>
         </div>
 
         <button type="button" class="icon-button menu-toggle" id="menuToggle" aria-label="Hap menunë" aria-expanded="false" aria-controls="mainNav"><svg class="icon icon-menu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
@@ -42,32 +50,33 @@
       <nav class="main-nav" id="mainNav" aria-label="Navigimi kryesor">
         <ul class="nav-list">
           <li><a href="#top" class="nav-link is-active" data-scroll-top>BALLINA</a></li>
-          <li><a href="#announcements" class="nav-link">NJOFTIME</a></li>
+          <li><a href="njoftime.html" class="nav-link">NJOFTIME</a></li>
           <li class="nav-item-dropdown">
             <button type="button" class="nav-link dropdown-toggle" aria-expanded="false">FAKULTETET <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
             <ul class="dropdown-menu">
-              <li><a href="#" class="dropdown-link dropdown-link-main" data-coming-soon="Të gjitha fakultetet">Të gjitha fakultetet</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Inxhinierisë">Fakulteti i Inxhinierisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Ekonomisë">Fakulteti i Ekonomisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Mjekësisë">Fakulteti i Mjekësisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti Juridik">Fakulteti Juridik</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Filologjisë">Fakulteti i Filologjisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Shkencave Natyrore">Fakulteti i Shkencave Natyrore</a></li>
+              <li><a href="faculties.html" class="dropdown-link dropdown-link-main">Të gjitha fakultetet</a></li>
+              <li><a href="faculties.html?id=inxhinieri" class="dropdown-link">Fakulteti i Inxhinierisë</a></li>
+              <li><a href="faculties.html?id=ekonomi" class="dropdown-link">Fakulteti i Ekonomisë</a></li>
+              <li><a href="faculties.html?id=mjekesi" class="dropdown-link">Fakulteti i Mjekësisë</a></li>
+              <li><a href="faculties.html?id=juridik" class="dropdown-link">Fakulteti Juridik</a></li>
+              <li><a href="faculties.html?id=filologji" class="dropdown-link">Fakulteti i Filologjisë</a></li>
+              <li><a href="faculties.html?id=shkenca" class="dropdown-link">Fakulteti i Shkencave Natyrore</a></li>
             </ul>
           </li>
           <li class="nav-item-dropdown">
             <button type="button" class="nav-link dropdown-toggle" aria-expanded="false">E-SHËRBIME <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
             <ul class="dropdown-menu">
-              <li><a href="#" class="dropdown-link" data-coming-soon="Programet e Studimit">Programet e Studimit</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fletëaplikacioni">Fletëaplikacioni</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fletëpagesa">Fletëpagesa</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Diploma">Diploma</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Aplikim për Transfer">Aplikim për Transfer</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Verifikimi i Dokumenteve">Verifikimi i Dokumenteve</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Aplikacion Punësimi">Aplikacion Punësimi</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Vegla për Plagjiaturë">Vegla për Plagjiaturë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Statistika">Statistika</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Gazeta Zyrtare">Gazeta Zyrtare</a></li>
+              <li><a href="e-services.html" class="dropdown-link dropdown-link-main">Të gjitha e-shërbimet</a></li>
+              <li><a href="e-services.html?service=programet-studimit" class="dropdown-link">Programet e Studimit</a></li>
+              <li><a href="e-services.html?service=fleteaplikacioni" class="dropdown-link">Fletëaplikacioni</a></li>
+              <li><a href="e-services.html?service=fletepagesa" class="dropdown-link">Fletëpagesa</a></li>
+              <li><a href="e-services.html?service=diploma" class="dropdown-link">Diploma</a></li>
+              <li><a href="e-services.html?service=transfer" class="dropdown-link">Aplikim për Transfer</a></li>
+              <li><a href="e-services.html?service=verifikimi" class="dropdown-link">Verifikimi i Dokumenteve</a></li>
+              <li><a href="e-services.html?service=punesimi" class="dropdown-link">Aplikacion Punësimi</a></li>
+              <li><a href="e-services.html?service=plagjiature" class="dropdown-link">Vegla për Plagjiaturë</a></li>
+              <li><a href="e-services.html?service=statistika" class="dropdown-link">Statistika</a></li>
+              <li><a href="e-services.html?service=gazeta" class="dropdown-link">Gazeta Zyrtare</a></li>
             </ul>
           </li>
           <li><a href="about.html" class="nav-link">RRETH NESH</a></li>
@@ -77,7 +86,7 @@
             <ul class="dropdown-menu account-dropdown-menu">
               <li class="account-dropdown-info">I kyçur si<strong id="accountUsername"></strong></li>
               <li><a href="#" class="dropdown-link" data-coming-soon="Profili im">Profili im</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="SMU">SMU</a></li>
+              <li><a href="e-services.html?service=smu" class="dropdown-link">SMU</a></li>
               <li><button type="button" class="dropdown-link sign-out-button" id="signOutButton">Dil nga llogaria</button></li>
             </ul>
           </li>
@@ -157,7 +166,7 @@
               </span>
             </button></li>
           </ul>
-          <a href="#latestNews" class="announcements-view-all">Shiko të gjitha njoftimet →</a>
+          <a href="njoftime.html" class="announcements-view-all">Shiko të gjitha njoftimet →</a>
         </aside>
       </div>
     </section>
@@ -167,7 +176,7 @@
       <div class="container">
         <h2 class="section-title">Qasje e Shpejtë</h2>
         <div class="quick-access-grid">
-          <a href="#" class="quick-access-card" data-coming-soon="SMU">
+          <a href="e-services.html?service=smu" class="quick-access-card">
             <svg class="icon icon-monitor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg>
             <h4 class="quick-access-title">SMU</h4>
             <p class="quick-access-description">Sistemi i menaxhimit universitar</p>
@@ -187,7 +196,7 @@
             <h4 class="quick-access-title">DOKUMENTE</h4>
             <p class="quick-access-description">Vërtetim dhe aplikime</p>
           </a>
-          <a href="#" class="quick-access-card" data-coming-soon="E-Biblioteka">
+          <a href="e-services.html?service=e-biblioteka" class="quick-access-card">
             <svg class="icon icon-book-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>
             <h4 class="quick-access-title">E-BIBLIOTEKA</h4>
             <p class="quick-access-description">Resurse dixhitale</p>
@@ -415,6 +424,7 @@
   <!-- Njoftim i vogël (toast) -->
   <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon icon-info" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span id="toastMessage"></span></div>
 
+  <script src="js/translations.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
