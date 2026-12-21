@@ -687,6 +687,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .form-link:hover { text-decoration: underline; }
 
 .form-success { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-small); background: #e7f6ed; color: var(--color-success); font-size: 14px; text-align: center; }
+.form-success.is-error { background: #fdecef; color: var(--color-danger); }
 .form-footer-text { margin-top: 16px; text-align: center; font-size: 14px; color: var(--color-text-muted); }
 
 /* --- Detajet e njoftimit --- */
