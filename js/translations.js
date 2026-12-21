@@ -419,7 +419,10 @@ const englishTranslations = {
   "Ju lutemi shkruani mesazhin.": "Please enter your message.",
   "Ju lutemi shkruani emrin dhe mbiemrin.": "Please enter your first and last name.",
   "Ju lutemi shkruani email-in ose numrin e studentit.": "Please enter your email or student number.",
-  "Hiqe nga favoritet": "Remove from favorites"
+  "Hiqe nga favoritet": "Remove from favorites",
+  "Kthehu te Njoftimet": "Back to Announcements",
+  "Njoftimi nuk u gjet": "Announcement not found",
+  "Njoftime të tjera": "Other announcements"
 };
 
 /* Muajt për datat, p.sh. "3 Maj 2026" -> "May 3, 2026" */

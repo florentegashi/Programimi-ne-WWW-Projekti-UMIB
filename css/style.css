@@ -467,7 +467,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .news-summary { flex: 1; font-size: 14px; color: var(--color-text-muted); }
 .news-body .read-more { margin-top: 12px; }
 
-/* --- Faqja Njoftime (njoftime.html) --- */
+/* --- Faqja Njoftime (news.html) --- */
 .news-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .news-filter-button {
   padding: 8px 18px;
@@ -818,6 +818,16 @@ ul { list-style: none; margin: 0; padding: 0; }
 .faculty-card-item .faculty-card-body { padding-right: 72px; }
 .faculty-hero { position: relative; }
 .faculty-hero-favorite { position: absolute; top: 16px; right: 16px; }
+/* Detajet e njoftimit (news.html?id=...) */
+.news-details .news-meta { margin-bottom: 8px; }
+.news-details-author { margin-bottom: 16px; font-size: 14px; font-weight: 600; color: var(--color-primary) !important; }
+.news-details-content p { margin-bottom: 12px; }
+.news-details-list { margin: 0 0 16px; padding-left: 24px; list-style: disc; color: var(--color-text-muted); line-height: 1.8; }
+.news-other-list { display: flex; flex-direction: column; gap: 14px; margin: 0 0 16px; padding: 0; list-style: none; }
+.news-other-list a { display: block; color: var(--color-text); font-weight: 500; line-height: 1.4; }
+.news-other-list a:hover { color: var(--color-primary); text-decoration: underline; }
+.news-other-list time { font-size: 13px; color: var(--color-text-muted); }
+a.news-card { color: inherit; text-decoration: none; }
 
 /* Butoni "Favoritet" dhe paneli me listën e fakulteteve të preferuara */
 .faculty-list-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }

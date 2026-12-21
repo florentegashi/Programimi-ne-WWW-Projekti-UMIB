@@ -25,10 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
   runPendingSearchResult();
 });
 
-/* Faqja aktuale: "home" (index.html), "about" (about.html), "news" (njoftime.html),
+/* Faqja aktuale: "home" (index.html), "about" (about.html), "news" (news.html),
    "faculties" (faculties.html) ose "eservices" (e-services.html) */
 const currentPageName = document.body.dataset.page || 'home';
-const pageFiles = { home: 'index.html', about: 'about.html', news: 'njoftime.html', faculties: 'faculties.html', eservices: 'e-services.html' };
+const pageFiles = { home: 'index.html', about: 'about.html', news: 'news.html', faculties: 'faculties.html', eservices: 'e-services.html' };
 
 /* ---------------------------------------------------------
    Toast: mesazh i shkurtër në fund të ekranit
@@ -139,7 +139,7 @@ function initNavigationDropdowns() {
    ose tregon që faqja është në zhvillim.
    --------------------------------------------------------- */
 const searchableItems = [
-  { label: 'Të gjitha njoftimet', category: 'Njoftime', url: 'njoftime.html' },
+  { label: 'Të gjitha njoftimet', category: 'Njoftime', url: 'news.html' },
   { label: 'Njoftime të rëndësishme', category: 'Njoftime', targetId: 'announcements' },
   { label: 'Lajmet e fundit', category: 'Njoftime', targetId: 'latestNews' },
   { label: 'Njoftimet akademike', category: 'Njoftime', targetId: 'announcements' },
@@ -197,7 +197,8 @@ const searchableItems = [
 /* Faqja ku ndodhet rezultati; "any" do të thotë që gjendet në të dyja faqet */
 function getSearchItemPage(item) {
   if (item.page) return item.page;
-  if (item.newsId || item.tabId || item.targetId) return 'home';
+  if (item.newsId) return 'news';
+  if (item.tabId || item.targetId) return 'home';
   return 'any';
 }
 
@@ -215,6 +216,11 @@ function runPendingSearchResult() {
 function runSearchAction(item) {
   if (item.url) {
     window.location.href = item.url;
+    return;
+  }
+
+  if (item.newsId) {
+    openNewsDetails(item.newsId);
     return;
   }
 
@@ -692,7 +698,7 @@ const newsArticles = {
   }
 };
 
-/* Kategoritë e njoftimeve (filtrat në faqen njoftime.html) */
+/* Kategoritë e njoftimeve (filtrat në faqen news.html) */
 const newsCategories = {
   all: 'Të gjitha',
   academic: 'Akademike',
@@ -701,36 +707,14 @@ const newsCategories = {
   events: 'Ngjarje'
 };
 
+/* Çdo njoftim hapet në faqen e vet: news.html?id=... */
+function getNewsUrl(newsId) {
+  return `news.html?id=${encodeURIComponent(newsId)}`;
+}
+
 function openNewsDetails(newsId) {
-  const article = newsArticles[newsId];
-  if (!article) return;
-
-  const image = document.getElementById('newsModalImage');
-  image.src = article.image;
-  image.alt = article.title;
-  document.getElementById('newsModalTitle').textContent = article.title;
-  document.getElementById('newsModalDate').textContent = article.date;
-  document.getElementById('newsModalAuthor').textContent = article.author;
-
-  // Paragrafët janë tekst, listat janë vargje (array)
-  const contentContainer = document.getElementById('newsModalContent');
-  contentContainer.replaceChildren(...article.content.map((block) => {
-    if (Array.isArray(block)) {
-      const list = document.createElement('ul');
-      block.forEach((point) => {
-        const listItem = document.createElement('li');
-        listItem.textContent = point;
-        list.appendChild(listItem);
-      });
-      return list;
-    }
-    const paragraph = document.createElement('p');
-    paragraph.textContent = block;
-    return paragraph;
-  }));
-
-  openModal('newsModal');
-  document.querySelector('#newsModal .modal-dialog').scrollTop = 0;
+  if (!newsArticles[newsId]) return;
+  window.location.href = getNewsUrl(newsId);
 }
 
 function initNewsDetails() {
@@ -1506,7 +1490,7 @@ function renderEServiceDetails(container, serviceId) {
 }
 
 /* ---------------------------------------------------------
-   Faqja "Njoftime" (njoftime.html)
+   Faqja "Njoftime" (news.html)
    Njoftimet merren nga objekti newsArticles, renditen sipas datës
    (më i riu i pari) dhe filtrohen sipas kategorisë. Klikimi mbi një
    njoftim hap detajet në dritaren (modal) e njëjtë si në ballinë.
@@ -1516,6 +1500,7 @@ function getNewsSummary(article) {
 }
 
 function renderNewsPage(container) {
+  setTabTitle('News');
   const sortedNews = Object.entries(newsArticles)
     .sort(([, firstArticle], [, secondArticle]) => secondArticle.isoDate.localeCompare(firstArticle.isoDate));
 
@@ -1529,7 +1514,7 @@ function renderNewsPage(container) {
     </div>
     <p class="news-count" id="newsCount" aria-live="polite"></p>
     <div class="news-grid news-page-grid">${sortedNews.map(([newsId, article]) => `
-      <article class="news-card" data-news-id="${newsId}" data-news-category="${article.category}" tabindex="0">
+      <a class="news-card" href="${getNewsUrl(newsId)}" data-news-category="${article.category}">
         <img src="${article.image.replace('w=1200', 'w=600')}" alt="${escapeHtml(article.title)}" class="news-image" loading="lazy">
         <div class="news-body">
           <div class="news-meta">
@@ -1540,7 +1525,7 @@ function renderNewsPage(container) {
           <p class="news-summary">${escapeHtml(getNewsSummary(article))}</p>
           <span class="read-more">Lexo më shumë →</span>
         </div>
-      </article>`).join('')}
+      </a>`).join('')}
     </div>
     <p class="news-empty" id="newsEmpty" hidden>Nuk ka njoftime në këtë kategori.</p>`;
 
@@ -1569,13 +1554,61 @@ function renderNewsPage(container) {
   showNewsCategory('all');
 }
 
+/* Detajet e një njoftimi: news.html?id=... */
+function renderNewsDetails(container, newsId) {
+  const article = newsArticles[newsId];
+  if (!article) {
+    renderNotFound(container, 'Njoftimi nuk u gjet', 'news.html', 'Kthehu te Njoftimet', 'News not found');
+    return;
+  }
+
+  setTabTitle('News');
+  // Paragrafët janë tekst, listat janë vargje (array)
+  const contentHtml = article.content.map((block) => (Array.isArray(block)
+    ? `<ul class="news-details-list">${block.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}</ul>`
+    : `<p>${escapeHtml(block)}</p>`)).join('');
+
+  const otherNews = Object.entries(newsArticles)
+    .filter(([otherId]) => otherId !== newsId)
+    .sort(([, firstArticle], [, secondArticle]) => secondArticle.isoDate.localeCompare(firstArticle.isoDate))
+    .slice(0, 3);
+
+  container.innerHTML = `
+    <a class="subpage-back" href="news.html">${lucideIcon('arrow-left')} Kthehu te Njoftimet</a>
+    <div class="faculty-hero news-hero" style="background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.6)), url('${article.image}')">
+      <h1>${escapeHtml(article.title)}</h1>
+    </div>
+    <div class="subpage-layout">
+      <article class="subpage-card news-details">
+        <div class="news-meta">
+          <time class="news-date" datetime="${article.isoDate}">${escapeHtml(article.date)}</time>
+          <span class="news-category-badge">${escapeHtml(newsCategories[article.category])}</span>
+        </div>
+        <p class="news-details-author">${escapeHtml(article.author)}</p>
+        <div class="news-details-content">${contentHtml}</div>
+      </article>
+      <aside class="subpage-card">
+        <h3>Njoftime të tjera</h3>
+        <ul class="news-other-list">${otherNews.map(([otherId, otherArticle]) => `
+          <li>
+            <a href="${getNewsUrl(otherId)}">${escapeHtml(otherArticle.title)}</a>
+            <time datetime="${otherArticle.isoDate}">${escapeHtml(otherArticle.date)}</time>
+          </li>`).join('')}
+        </ul>
+        <a class="button button-primary subpage-button-block" href="news.html">Të gjitha njoftimet</a>
+      </aside>
+    </div>`;
+}
+
 function initSubPages() {
   const container = document.getElementById('subPageContent');
   if (!container) return;
   const params = new URLSearchParams(window.location.search);
 
   if (currentPageName === 'news') {
-    renderNewsPage(container);
+    const newsId = params.get('id');
+    if (newsId) renderNewsDetails(container, newsId);
+    else renderNewsPage(container);
   } else if (currentPageName === 'faculties') {
     const facultyId = params.get('id');
     if (facultyId) renderFacultyDetails(container, facultyId);

@@ -28,7 +28,7 @@ Website për Universitetin "Isa Boletini" Mitrovicë (UMIB), i ndërtuar vetëm 
 ```text
 ProgramimiNeWWW2026_GrUMIB/
 ├── index.html          Ballina: slider, njoftime, qasje e shpejtë, lajme
-├── njoftime.html       Njoftimet me filtër sipas kategorisë
+├── news.html           Njoftimet me filtër sipas kategorisë (lista dhe detajet: news.html?id=...)
 ├── faculties.html      Fakultetet (lista dhe detajet: faculties.html?id=...)
 ├── e-services.html     E-Shërbimet (lista dhe detajet: e-services.html?service=...)
 ├── about.html          Rreth Nesh dhe formulari "Na Kontaktoni"
@@ -52,7 +52,7 @@ ProgramimiNeWWW2026_GrUMIB/
 - Me butonin "x" kërkimi pastrohet dhe faqja kthehet si më parë.
 - Funksioni: `initHeaderSearch()` te `js/main.js`.
 
-**Filtrimi sipas kategorisë (`njoftime.html`)**
+**Filtrimi sipas kategorisë (`news.html`)**
 - Te faqja Njoftime ka 7 kartela (titull, datë, kategori, përshkrim) dhe butona filtri: Të gjitha, Akademike, Provimet, Bursat, Ngjarje.
 - Me klikim mbi kategori shfaqen vetëm kartelat e asaj kategorie dhe përditësohet numri i njoftimeve.
 - Nëse një kategori s'ka asnjë njoftim, shfaqet mesazhi "Nuk ka njoftime në këtë kategori."
@@ -77,7 +77,7 @@ ProgramimiNeWWW2026_GrUMIB/
 - Slider-i në ballinë (automatik, shigjetat, pikat, tastiera, rrëshqitja me gisht)
 - Menutë rënëse dhe menuja për telefon
 - Dark Mode dhe ndërrimi i gjuhës AL/EN
-- Njoftimet dhe lajmet hapin detajet në dritare (modal)
+- Çdo njoftim dhe lajm hapet në faqen e vet (`news.html?id=...`)
 - Butoni "Kyçu" tregon që kyçja nuk është zhvilluar ende (projekti s'ka login)
 
 ## Ndarja e punës
@@ -85,7 +85,7 @@ ProgramimiNeWWW2026_GrUMIB/
 | Anëtari | Puna |
 |---|---|
 | Florente Gashi | Ballina (`index.html`), header-i me kërkimin (search) dhe footer-i |
-| Alketa Hajdari | Faqja Njoftime (`njoftime.html`), Dark Mode dhe butoni i gjuhëve AL/EN |
+| Alketa Hajdari | Faqja Njoftime (`news.html`), Dark Mode dhe butoni i gjuhëve AL/EN |
 | Hana Xhemajli | Faqja Fakultetet (`faculties.html`) bashkë me favoritet, dhe faqja E-Shërbimet (`e-services.html`) |
 | Aldrine Feka | Faqja Rreth Nesh (`about.html`) bashkë me formularin "Na Kontaktoni", dhe butoni "Kyçu" |
 
