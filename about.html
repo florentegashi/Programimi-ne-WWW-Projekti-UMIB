@@ -46,28 +46,29 @@
           <li class="nav-item-dropdown">
             <button type="button" class="nav-link dropdown-toggle" aria-expanded="false">FAKULTETET <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
             <ul class="dropdown-menu">
-              <li><a href="#" class="dropdown-link dropdown-link-main" data-coming-soon="Të gjitha fakultetet">Të gjitha fakultetet</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Inxhinierisë">Fakulteti i Inxhinierisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Ekonomisë">Fakulteti i Ekonomisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Mjekësisë">Fakulteti i Mjekësisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti Juridik">Fakulteti Juridik</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Filologjisë">Fakulteti i Filologjisë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fakulteti i Shkencave Natyrore">Fakulteti i Shkencave Natyrore</a></li>
+              <li><a href="faculties.html" class="dropdown-link dropdown-link-main">Të gjitha fakultetet</a></li>
+              <li><a href="faculties.html?id=inxhinieri" class="dropdown-link">Fakulteti i Inxhinierisë</a></li>
+              <li><a href="faculties.html?id=ekonomi" class="dropdown-link">Fakulteti i Ekonomisë</a></li>
+              <li><a href="faculties.html?id=mjekesi" class="dropdown-link">Fakulteti i Mjekësisë</a></li>
+              <li><a href="faculties.html?id=juridik" class="dropdown-link">Fakulteti Juridik</a></li>
+              <li><a href="faculties.html?id=filologji" class="dropdown-link">Fakulteti i Filologjisë</a></li>
+              <li><a href="faculties.html?id=shkenca" class="dropdown-link">Fakulteti i Shkencave Natyrore</a></li>
             </ul>
           </li>
           <li class="nav-item-dropdown">
             <button type="button" class="nav-link dropdown-toggle" aria-expanded="false">E-SHËRBIME <svg class="icon icon-chevron-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
             <ul class="dropdown-menu">
-              <li><a href="#" class="dropdown-link" data-coming-soon="Programet e Studimit">Programet e Studimit</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fletëaplikacioni">Fletëaplikacioni</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Fletëpagesa">Fletëpagesa</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Diploma">Diploma</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Aplikim për Transfer">Aplikim për Transfer</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Verifikimi i Dokumenteve">Verifikimi i Dokumenteve</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Aplikacion Punësimi">Aplikacion Punësimi</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Vegla për Plagjiaturë">Vegla për Plagjiaturë</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Statistika">Statistika</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="Gazeta Zyrtare">Gazeta Zyrtare</a></li>
+              <li><a href="e-services.html" class="dropdown-link dropdown-link-main">Të gjitha e-shërbimet</a></li>
+              <li><a href="e-services.html?service=programet-studimit" class="dropdown-link">Programet e Studimit</a></li>
+              <li><a href="e-services.html?service=fleteaplikacioni" class="dropdown-link">Fletëaplikacioni</a></li>
+              <li><a href="e-services.html?service=fletepagesa" class="dropdown-link">Fletëpagesa</a></li>
+              <li><a href="e-services.html?service=diploma" class="dropdown-link">Diploma</a></li>
+              <li><a href="e-services.html?service=transfer" class="dropdown-link">Aplikim për Transfer</a></li>
+              <li><a href="e-services.html?service=verifikimi" class="dropdown-link">Verifikimi i Dokumenteve</a></li>
+              <li><a href="e-services.html?service=punesimi" class="dropdown-link">Aplikacion Punësimi</a></li>
+              <li><a href="e-services.html?service=plagjiature" class="dropdown-link">Vegla për Plagjiaturë</a></li>
+              <li><a href="e-services.html?service=statistika" class="dropdown-link">Statistika</a></li>
+              <li><a href="e-services.html?service=gazeta" class="dropdown-link">Gazeta Zyrtare</a></li>
             </ul>
           </li>
           <li><a href="about.html" class="nav-link is-active" aria-current="page">RRETH NESH</a></li>
@@ -77,7 +78,7 @@
             <ul class="dropdown-menu account-dropdown-menu">
               <li class="account-dropdown-info">I kyçur si<strong id="accountUsername"></strong></li>
               <li><a href="#" class="dropdown-link" data-coming-soon="Profili im">Profili im</a></li>
-              <li><a href="#" class="dropdown-link" data-coming-soon="SMU">SMU</a></li>
+              <li><a href="e-services.html?service=smu" class="dropdown-link">SMU</a></li>
               <li><button type="button" class="dropdown-link sign-out-button" id="signOutButton">Dil nga llogaria</button></li>
             </ul>
           </li>
@@ -214,7 +215,7 @@
                 <label for="contactName" class="form-label">Emri dhe mbiemri *</label>
                 <div class="input-with-icon">
                   <svg class="icon icon-user" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                  <input type="text" id="contactName" name="name" class="form-input" placeholder="Shkruani emrin tuaj" autocomplete="name">
+                  <input type="text" id="contactName" name="name" class="form-input" placeholder="Shkruani emrin dhe mbiemrin" autocomplete="name" required aria-required="true">
                 </div>
                 <p class="form-error" id="contactNameError"></p>
               </div>
@@ -222,7 +223,7 @@
                 <label for="contactEmail" class="form-label">Email *</label>
                 <div class="input-with-icon">
                   <svg class="icon icon-mail" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg>
-                  <input type="email" id="contactEmail" name="email" class="form-input" placeholder="shembull@email.com" autocomplete="email">
+                  <input type="email" id="contactEmail" name="email" class="form-input" placeholder="shembull@email.com" autocomplete="email" required aria-required="true">
                 </div>
                 <p class="form-error" id="contactEmailError"></p>
               </div>
@@ -241,7 +242,7 @@
                 <label for="contactSubject" class="form-label">Tema *</label>
                 <div class="input-with-icon">
                   <svg class="icon icon-tag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
-                  <select id="contactSubject" name="subject" class="form-input contact-select">
+                  <select id="contactSubject" name="subject" class="form-input contact-select" required aria-required="true">
                     <option value="">Zgjidhni temën</option>
                     <option value="Pyetje të përgjithshme">Pyetje të përgjithshme</option>
                     <option value="Regjistrimi dhe pranimi">Regjistrimi dhe pranimi</option>
